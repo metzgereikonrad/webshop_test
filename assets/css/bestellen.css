@@ -34,6 +34,9 @@ html:has(.leiste:not([hidden])) :is(.keks,.nach-oben){bottom:6rem}
 .ware li{display:grid;grid-template-columns:minmax(0,1fr) 8.2rem 10.5rem;gap:.4rem 1rem;align-items:center;padding:.95rem 0;border-bottom:1px solid var(--linie)}
 .ware h3{font-size:1.2rem}
 .ware span{display:block;font-size:1rem;color:var(--leise)}
+.was details{font-size:1rem}
+.was summary{padding:.2rem 0;color:var(--schuerze);cursor:pointer}
+.was details p{margin-top:.2rem;line-height:1.45}
 .kostet{text-align:right;line-height:1.35}
 .waehlen{display:flex;justify-content:flex-end}
 .waehlen .knopf{padding:.6rem 1.1rem;min-height:2.9rem;font-size:1.05rem}

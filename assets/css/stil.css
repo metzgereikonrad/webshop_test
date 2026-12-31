@@ -349,6 +349,28 @@ a[href^="tel:"]{white-space:nowrap}
 .job-form .knoepfe{margin-top:1.4rem}
 .job-form .knoepfe .knopf{margin-top:0}
 
+/* Einstellungen: Artikel */
+.w-gruppe{margin-top:1.8rem;padding:0 1.1rem 1.3rem;background:var(--grund);border:2px solid var(--linie);border-radius:3px}
+.formular .w-gruppe>label input{font-weight:650}
+.w-artikel{margin-top:.8rem;background:var(--hell);border:1px solid var(--linie);border-radius:3px}
+.w-zeile{display:grid;grid-template-columns:auto minmax(0,1fr) 7rem 5.2rem;align-items:center;gap:.4rem .9rem;padding:.6rem .9rem}
+.formular .w-zeile label{margin:0}
+.w-zeile .haken input{margin:0}
+.w-name{font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.w-name small{display:block;font-size:1rem;font-weight:400;color:var(--leise)}
+.formular .w-zeile input[type=text]{margin:0;padding:.55rem .7rem;text-align:right}
+.w-aus .w-name{color:var(--leise)}
+.w-artikel details{border-top:1px solid var(--linie)}
+.w-artikel summary{padding:.5rem .9rem;cursor:pointer;color:var(--schuerze)}
+.w-artikel details>div{padding:0 .9rem 1.1rem}
+.w-artikel details>div>label:first-child{margin-top:.4rem}
+.formular select{display:block;width:100%;min-height:3.2rem;margin-top:.35rem;padding:.7rem .9rem;font:400 1.1rem/1.4 var(--lauf);color:var(--text);background:var(--hell);border:2px solid var(--leise);border-radius:3px}
+.w-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.w-knoepfe{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+.formular .w-knoepfe .knopf{margin:0;padding:.5rem .9rem;font-size:1.05rem}
+.formular .job-weg.w-weg{margin-top:.8rem}
+@media (max-width:34rem){.w-gruppe{padding-inline:.7rem}.w-zeile{grid-template-columns:auto minmax(0,1fr) 5.2rem}.w-name{grid-column:2/4}.formular .w-zeile input[type=text]{grid-column:1/3}.w-felder{grid-template-columns:minmax(0,1fr)}}
+
 /* Knopf „Bestellen“ im Menü */
 .menue a.bestell{padding:.55rem 1.1rem;border:2px solid var(--schuerze);border-radius:3px;background:var(--schuerze);color:#fff}
 .menue a.bestell:hover,.menue a.bestell[aria-current]{background:var(--schuerze-dunkel);border-color:var(--schuerze-dunkel);color:#fff}

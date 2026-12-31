@@ -9,17 +9,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Click &amp; Collect | Metzgerei Konrad</title>
   <meta name="robots" content="noindex">
-  <meta name="description" content="Click &amp; Collect bei der Metzgerei Konrad: Ware online aussuchen, Termin wählen und in Güntersleben abholen.">
+  <meta name="description" content="Click &amp; Collect bei der Metzgerei Konrad: Ware online reservieren, Termin wählen und in Güntersleben abholen.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
-  <link rel="stylesheet" href="assets/css/stil.css?v=30">
-  <link rel="stylesheet" href="assets/css/bestellen.css?v=21">
+  <link rel="stylesheet" href="assets/css/stil.css?v=31">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=22">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
-  <script src="assets/js/waren.js?v=6"></script>
-  <script src="assets/js/bestellen.js?v=23"></script>
+  <script src="assets/js/waren.js"></script>
+  <script src="assets/js/bestellen.js?v=24"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -38,7 +38,7 @@
         <a href="catering.html">Catering</a>
         <a href="karriere.html">Jobs</a>
         <a href="kontakt.html">Kontakt</a>
-        <a class="bestell" href="bestellen.html" aria-current="page">Bestellen</a>
+        <a class="bestell" href="bestellen.html" aria-current="page">Reservieren</a>
       </nav>
       <a class="insta" href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram, öffnet in neuem Fenster">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm9 2h-9A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
@@ -58,7 +58,7 @@
 <section class="buehne cc">
       <div class="schuerze">
         <h1>Click &amp; Collect</h1>
-        <p>Online aussuchen, im Laden abholen. Wir richten Ihre Ware zum Wunschtermin her, bezahlt wird erst bei der Abholung.</p>
+        <p>Online reservieren, im Laden abholen. Wir richten Ihre Ware zum Wunschtermin her. Gekauft und bezahlt wird erst bei der Abholung.</p>
       </div>
       <div class="karo">
         <div class="abholort">
@@ -68,7 +68,7 @@
         </div>
       </div>
     </section>
-    <div class="test-hinweis" id="test" hidden><div class="innen">Testseite: Artikel und Preise sind nur Beispiele. Es wird nichts bestellt.</div></div>
+    <div class="test-hinweis" id="test" hidden><div class="innen">Testseite: Artikel und Preise sind nur Beispiele. Es wird nichts reserviert.</div></div>
 
     <section class="ablauf" aria-label="So funktioniert Click &amp; Collect">
       <ol class="innen">
@@ -81,7 +81,7 @@
     <section class="teil">
       <div class="innen">
         <nav class="gruppen-wahl" id="sprung" aria-label="Warengruppen"></nav>
-        <div id="ware"><noscript><p>Für den Warenkorb wird JavaScript benötigt. Bestellen Sie gern telefonisch unter 09365 / 2069251.</p></noscript></div>
+        <div id="ware"><noscript><p>Für den Warenkorb wird JavaScript benötigt. Reservieren Sie gern telefonisch unter 09365 / 2069251.</p></noscript></div>
 
       </div>
     </section>
@@ -89,7 +89,7 @@
     <dialog class="korb" id="korb" aria-labelledby="korb-titel">
       <div class="korb-kopf"><h2 id="korb-titel" tabindex="-1">Ihr Warenkorb</h2><button class="rund" id="korb-schliessen" type="button" aria-label="Warenkorb schließen">×</button></div>
       <div class="korb-innen">
-      <ol class="stand" id="stand" aria-label="Stand Ihrer Vorbestellung" hidden><li>Korb und Termin</li><li>Bestätigen</li><li>Abholen</li></ol>
+      <ol class="stand" id="stand" aria-label="Stand Ihrer Reservierung" hidden><li>Korb und Termin</li><li>Bestätigen</li><li>Abholen</li></ol>
       <p id="korb-leer">Noch leer. Wählen Sie Ihre Ware aus der Liste.</p>
       <div id="korb-voll" hidden>
         <div class="korb-spalten"><span>Artikel</span><span>Menge</span><span>Preis</span></div>
@@ -118,7 +118,7 @@
             <input id="nachname" type="text" autocomplete="family-name" maxlength="60" aria-describedby="nachname-fehler"><span class="fehler-text" id="nachname-fehler" role="alert"></span></div></div>
           <div><label for="email">E-Mail</label>
             <input id="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-hilfe email-fehler"><span class="fehler-text" id="email-fehler" role="alert"></span>
-            <p class="klein" id="email-hilfe">Dorthin schicken wir einen Link, mit dem Sie Ihre Vorbestellung bestätigen.</p></div>
+            <p class="klein" id="email-hilfe">Dorthin schicken wir einen Link, mit dem Sie Ihre Reservierung bestätigen.</p></div>
           <div><label for="telefon">Telefon für Rückfragen (freiwillig)</label>
             <input id="telefon" type="tel" autocomplete="tel" maxlength="30" aria-describedby="telefon-fehler"><span class="fehler-text" id="telefon-fehler" role="alert"></span></div>
           <label for="bemerkung">Bemerkung (freiwillig)</label>
@@ -135,22 +135,24 @@
           </div>
           <div class="falle" aria-hidden="true"><label for="firma">Dieses Feld bitte leer lassen</label><input id="firma" type="text" tabindex="-1" autocomplete="off"></div>
           <span class="fehler-text" id="senden-fehler" role="alert"></span>
-          <button class="knopf" type="submit" id="senden">Vorbestellung absenden</button>
-          <p class="klein">Bitte mindestens 24 Stunden vorher bestellen. Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
+          <button class="knopf" type="submit" id="senden">Unverbindlich reservieren</button>
+          <p class="klein">Ihre Reservierung ist unverbindlich. Der Kauf kommt erst bei der Abholung im Geschäft zustande.</p>
+          <p class="klein"><span id="vorlauf">Bitte mindestens 24 Stunden vorher reservieren.</span> Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
         </form>
       </div>
       <div class="danach" id="schritt" hidden>
         <h3 id="schritt-titel" tabindex="-1">Bitte noch bestätigen</h3>
-        <p>Wir haben eine E-Mail an <strong id="schritt-mail"></strong> geschickt. <strong>Erst mit dem Klick auf den Link darin ist Ihre Vorbestellung bei uns eingegangen.</strong> <span id="schritt-frist">Der Link gilt 30 Minuten.</span></p>
+        <p>Wir haben eine E-Mail an <strong id="schritt-mail"></strong> geschickt. <strong>Erst mit dem Klick auf den Link darin ist Ihre Reservierung bei uns eingegangen.</strong> <span id="schritt-frist">Der Link gilt 30 Minuten.</span></p>
         <p class="klein">Keine E-Mail da? Schauen Sie bitte auch im Spam-Ordner nach.</p>
         <div id="mail-probe">
         <p class="klein abstand">Test: Es wird nichts verschickt. So sähe die E-Mail aus:</p>
         <div class="mail">
-          <p class="mail-kopf"><b>Bitte bestätigen Sie Ihre Vorbestellung</b><br><span>Von: Metzgerei Konrad, info@metzgerei-konrad-gue.de</span></p>
+          <p class="mail-kopf"><b>Bitte bestätigen Sie Ihre Reservierung</b><br><span>Von: Metzgerei Konrad, info@metzgerei-konrad-gue.de</span></p>
           <img class="mail-logo" src="assets/images/logo-schriftzug.webp?v=2" alt="Metzgerei Konrad, Inh. Oliver Junghardt" width="840" height="193">
           <p id="mail-text"></p>
           <ul id="mail-ware"></ul>
           <p>Ungefähre Summe: <b id="mail-summe"></b> inklusive gesetzlicher Mehrwertsteuer. Der exakte Endpreis wird bei der Abholung berechnet und kann durch die Berechnung nach Gewicht leicht variieren. Die Bezahlung erfolgt im Geschäft.</p>
+          <p>Ihre Reservierung ist unverbindlich. Der Kauf kommt erst bei der Abholung im Geschäft zustande.</p>
           <p><b>Zahlungsarten im Geschäft</b></p>
           <ul>
             <li>Barzahlung</li>
@@ -158,16 +160,16 @@
             <li>Kreditkarte (Visa, Mastercard, American Express)</li>
             <li>Mit dem Handy (Google Pay, Apple Pay)</li>
           </ul>
-          <button class="knopf" type="button" id="bestaetigen">Vorbestellung zahlungspflichtig bestätigen</button>
+          <button class="knopf" type="button" id="bestaetigen">Unverbindliche Reservierung bestätigen</button>
           <p class="klein">Der Link gilt 30 Minuten.</p>
-          <p class="klein">Sie haben nichts bestellt? Dann löschen Sie diese E-Mail einfach.</p>
+          <p class="klein">Sie haben nichts reserviert? Dann löschen Sie diese E-Mail einfach.</p>
           <p class="mail-fuss">Metzgerei Konrad, Inh. Oliver Junghardt<br>Rimparer Str. 4, 97261 Güntersleben<br>09365 / 2069251</p>
         </div>
         <button class="knopf zweit" type="button" id="zurueck">Angaben ändern</button>
         </div>
       </div>
       <div class="danach" id="danke" hidden>
-        <h3 class="erfolg" id="danke-titel" tabindex="-1"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2f6b3a"/><path d="M13.5 25l7.2 7.2L35 17.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Vorbestellung bestätigt!</span></h3>
+        <h3 class="erfolg" id="danke-titel" tabindex="-1"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2f6b3a"/><path d="M13.5 25l7.2 7.2L35 17.5" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reservierung bestätigt!</span></h3>
         <p id="danke-text"></p>
         <p class="nummer">Ihre Abholnummer <strong id="danke-nr"></strong></p>
         <p class="klein">Test: So käme sie im Laden aus dem Etikettendrucker.</p>

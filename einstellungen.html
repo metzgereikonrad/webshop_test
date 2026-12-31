@@ -11,18 +11,19 @@
   <meta name="description" content="Interne Seite für die Metzgerei.">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
-  <link rel="stylesheet" href="assets/css/stil.css?v=30">
+  <link rel="stylesheet" href="assets/css/stil.css?v=31">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
+  <script src="assets/js/waren.js"></script>
   <script src="assets/js/stellen.js"></script>
   <script src="assets/js/jobs.js?v=26"></script>
   <script src="assets/js/pdf-lib.min.js" defer></script>
   <script src="assets/js/instagram.js?v=21" defer></script>
   <script src="assets/js/qrcode.js" defer></script>
   <script src="assets/js/stellenpdf.js?v=26" defer></script>
-  <script src="assets/js/hochladen.js?v=26" defer></script>
+  <script src="assets/js/hochladen.js?v=27" defer></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -41,7 +42,7 @@
         <a href="catering.html">Catering</a>
         <a href="karriere.html">Jobs</a>
         <a href="kontakt.html">Kontakt</a>
-        <a class="bestell" href="bestellen.html">Bestellen</a>
+        <a class="bestell" href="bestellen.html">Reservieren</a>
       </nav>
       <a class="insta" href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram, öffnet in neuem Fenster">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm9 2h-9A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
@@ -57,14 +58,14 @@
 <section class="buehne">
       <div class="schuerze">
         <h1>Einstellungen</h1>
-        <p>Interne Seite für die Metzgerei. Hier ändern Sie Wochenblatt, gelben Hinweis, Öffnungszeiten und Jobs.</p>
+        <p>Interne Seite für die Metzgerei. Hier ändern Sie Wochenblatt, gelben Hinweis, Öffnungszeiten, Artikel und Jobs.</p>
       </div>
       <figure class="karo"></figure>
     </section>
 
     <section class="teil"><div class="innen">
       <noscript><p>Zum Hochladen muss JavaScript eingeschaltet sein.</p></noscript>
-      <form class="formular" id="formular" autocomplete="on">
+      <form class="formular" id="formular" autocomplete="on" novalidate>
         <div class="schritt">
           <h2>Zugang</h2>
           <label for="repo">Repository auf GitHub</label>
@@ -122,6 +123,24 @@
           <p class="klein">Feiertage in Bayern erkennt die Website selbst. Für Urlaub nutzen Sie den gelben Hinweis.</p>
           <button class="knopf" id="zeiten-senden" type="submit">Öffnungszeiten speichern</button>
           <div class="meldung" id="zeiten-meldung" role="status" hidden></div>
+        </div>
+
+        <div class="schritt" id="waren-schritt">
+          <h2>Artikel und Preise</h2>
+          <p>Diese Artikel stehen auf der Seite „Click &amp; Collect“. Den Preis ändern Sie direkt in der Zeile. Ohne Haken bleibt ein Artikel hier gespeichert, lässt sich aber nicht reservieren.</p>
+          <div id="waren-liste"></div>
+          <button class="knopf zweit" id="gruppe-neu" type="button">Neue Warengruppe hinzufügen</button>
+          <fieldset>
+            <legend>Reservieren und Abholen</legend>
+            <div class="tage">
+              <label for="waren-tage">Öffnungstage im Voraus <input id="waren-tage" type="number" min="1" max="30" step="1" inputmode="numeric"></label>
+              <label for="waren-vorlauf">Vorlauf in Stunden <input id="waren-vorlauf" type="number" min="0" max="168" step="1" inputmode="numeric"></label>
+            </div>
+            <p class="klein">Vor Feiertagen können Sie mehr Tage im Voraus erlauben. Ruhetage und Urlaub zählen nicht mit.</p>
+          </fieldset>
+          <p class="klein">Änderungen gelten erst nach dem Speichern.</p>
+          <button class="knopf" id="waren-senden" type="submit">Artikel speichern</button>
+          <div class="meldung" id="waren-meldung" role="status" hidden></div>
         </div>
 
         <div class="schritt">

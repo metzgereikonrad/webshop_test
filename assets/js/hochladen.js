@@ -1,4 +1,4 @@
-/* Interne Seite „Einstellungen“: Wochenblatt, gelber Hinweis, Öffnungszeiten und Jobs,
+/* Interne Seite „Einstellungen“: Wochenblatt, gelber Hinweis, Öffnungszeiten, Artikel und Jobs,
    alles über die GitHub-Schnittstelle. Der Zugangsschlüssel geht nur an GitHub und wird hier nicht gespeichert. */
 (function () {
   "use strict";
@@ -213,6 +213,7 @@
     $("hinweis-senden").disabled = an;
     $("zeiten-senden").disabled = an;
     $("jobs-senden").disabled = an;
+    if ($("waren-senden")) $("waren-senden").disabled = an;
     $("pdf").disabled = an;
   }
   function fehlertext(f) {
@@ -540,9 +541,199 @@
     }).catch(function (f) { melde(fehlertext(f), "fehler", b); }).then(function () { sperren(false); });
   }
 
+  /* ---------- Artikel und Preise ---------- */
+  var WAREN_ZIEL = "assets/js/waren.js", warenStand = "", warenNr = 0;
+  var WAREN_KOPF = "/* Ware für die Seite „Click & Collect“. Wird über die Seite „Einstellungen“ geändert.\n   Auch der Bestellserver liest diese Datei. */\nwindow.WAREN = ";
+  /* Liest window.NAME = { ... } auch dann, wenn die Datei von Hand geschrieben ist */
+  function jsLesen(js, name) {
+    var zeichen = '"(?:\\\\.|[^"\\\\])*"';
+    js = js.replace(new RegExp(zeichen + "|/\\*[\\s\\S]*?\\*/|//[^\\n]*", "g"), function (m) { return m[0] === '"' ? m : " "; });
+    var t = new RegExp("window\\." + name + "\\s*=\\s*(\\{[\\s\\S]*\\})\\s*;?\\s*$").exec(js);
+    if (!t) throw new Error("unlesbar");
+    return JSON.parse(t[1].replace(new RegExp(zeichen + "|[A-Za-z_$][\\w$]*(?=\\s*:)|,(?=\\s*[}\\]])", "g"), function (m) { return m[0] === '"' ? m : m === "," ? "" : '"' + m + '"'; }));
+  }
+  function zahlText(n) { return n.toFixed(2).replace(".", ","); }
+  function feld(eltern, beschriftung, art, wert, hilfe) {
+    var id = "ware-" + ++warenNr, l = neu("label", beschriftung), f = document.createElement(art === "textarea" || art === "select" ? art : "input");
+    l.htmlFor = f.id = id;
+    if (art === "textarea") f.rows = 3; else if (art !== "select") { f.type = art; f.autocomplete = "off"; }
+    if (art === "number") { f.min = 1; f.step = 1; f.inputMode = "numeric"; }
+    var kasten = eltern.appendChild(neu("div"));
+    kasten.appendChild(l);
+    kasten.appendChild(f);
+    if (hilfe) { var p = kasten.appendChild(neu("p", hilfe, "klein")); p.id = id + "-hilfe"; f.setAttribute("aria-describedby", p.id); }
+    f.value = wert === undefined || wert === null ? "" : wert;
+    f.kasten = kasten;
+    return f;
+  }
+  function kleinerKnopf(eltern, text, was) {
+    var k = eltern.appendChild(neu("button", text, "knopf zweit"));
+    k.type = "button";
+    k.addEventListener("click", was);
+    return k;
+  }
+  /* Verschiebt einen Artikel oder eine Gruppe an der nächsten nicht gelöschten Stelle vorbei */
+  function verschieben(x, hoch, knopf) {
+    var n = x;
+    do { n = hoch ? n.previousElementSibling : n.nextElementSibling; } while (n && (!n.daten || n.daten.weg));
+    if (!n) return;
+    x.parentNode.insertBefore(x, hoch ? n : n.nextElementSibling);
+    knopf.focus();
+    melde("", "", "waren-meldung");
+  }
+  function artikelHinzu(liste, a, offen) {
+    var box = liste.appendChild(neu("div", "", "w-artikel")), d = box.daten = { weg: false, box: box };
+    var zeile = box.appendChild(neu("div", "", "w-zeile")), l = zeile.appendChild(neu("label", "", "haken"));
+    d.aktiv = l.appendChild(document.createElement("input"));
+    d.aktiv.type = "checkbox";
+    d.aktiv.checked = a.aktiv !== false;
+    var titel = zeile.appendChild(neu("span", "", "w-name")), einheit;
+    d.preis = zeile.appendChild(document.createElement("input"));
+    d.preis.type = "text";
+    d.preis.inputMode = "decimal";
+    d.preis.autocomplete = "off";
+    d.preis.maxLength = 9;
+    d.preis.value = a.preis ? zahlText(a.preis) : "";
+    einheit = zeile.appendChild(neu("span"));
+    d.details = box.appendChild(document.createElement("details"));
+    d.details.appendChild(neu("summary", "Bearbeiten"));
+    var innen = d.details.appendChild(neu("div"));
+    d.name = feld(innen, "Name", "text", a.name);
+    d.info = feld(innen, "Zusatz", "text", a.info, "Steht klein unter dem Namen, zum Beispiel Rind und Schwein. Kann leer bleiben.");
+    d.name.maxLength = d.info.maxLength = 80;
+    var zwei = innen.appendChild(neu("div", "", "w-felder"));
+    d.je = feld(zwei, "Preis gilt je", "select");
+    ["kg", "100 g", "Stück"].forEach(function (x) { d.je.appendChild(neu("option", x)).value = x; });
+    d.je.value = a.je || "kg";
+    d.inhalt = feld(zwei, "Füllmenge in Gramm", "number", a.inhalt, "Nur bei Dosen und Gläsern. Daraus entsteht der Preis je Kilo.");
+    d.start = feld(zwei, "", "number", a.start, "So viel liegt nach dem ersten Klick im Warenkorb.");
+    d.schritt = feld(zwei, "", "number", a.schritt, "So viel kommt mit jedem Klick auf Plus dazu.");
+    d.zutaten = feld(innen, "Zutaten und Allergene", "textarea", a.zutaten, "Erscheint auf der Website zum Aufklappen. Kann leer bleiben.");
+    d.zutaten.maxLength = 1500;
+    var reihe = innen.appendChild(neu("div", "", "w-knoepfe"));
+    kleinerKnopf(reihe, "Nach oben", function () { verschieben(box, true, this); });
+    kleinerKnopf(reihe, "Nach unten", function () { verschieben(box, false, this); });
+    kleinerKnopf(reihe, "Artikel löschen", function () { d.weg = true; zeigen(); melde("", "", "waren-meldung"); zKnopf.focus(); });
+    var zurueck = box.appendChild(neu("p", "", "job-weg w-weg")), zText = zurueck.appendChild(neu("span")), zKnopf = kleinerKnopf(zurueck, "Rückgängig", function () { d.weg = false; zeigen(); d.preis.focus(); });
+    function zeigen() {
+      var name = d.name.value.trim() || "Neuer Artikel", stueck = d.je.value === "Stück", g = stueck ? "Stück" : "Gramm";
+      titel.textContent = name;
+      if (d.info.value.trim()) titel.appendChild(neu("small", d.info.value.trim()));
+      if (!d.aktiv.checked) titel.appendChild(neu("small", "ausgeblendet"));
+      einheit.textContent = "€ je " + d.je.value;
+      d.aktiv.setAttribute("aria-label", name + " auf der Website anzeigen");
+      d.preis.setAttribute("aria-label", name + ", Preis in Euro je " + d.je.value);
+      d.start.previousSibling.textContent = "Anfangsmenge in " + g;
+      d.schritt.previousSibling.textContent = "Schritt in " + g;
+      d.inhalt.kasten.hidden = !stueck;
+      box.classList.toggle("w-aus", !d.aktiv.checked);
+      zeile.hidden = d.details.hidden = d.weg;
+      zurueck.hidden = !d.weg;
+      zText.textContent = "„" + name + "“ wird beim Speichern gelöscht.";
+    }
+    /* Übliche Mengen vorschlagen, wenn sich die Einheit ändert */
+    d.je.addEventListener("change", function () {
+      var m = { kg: [500, 250], "100 g": [200, 50], "Stück": [1, 1] }[d.je.value];
+      d.start.value = m[0];
+      d.schritt.value = m[1];
+    });
+    box.addEventListener("input", function () { zeigen(); melde("", "", "waren-meldung"); });
+    box.addEventListener("change", zeigen);
+    d.details.open = !!offen;
+    zeigen();
+    return d;
+  }
+  function gruppeHinzu(g) {
+    var box = $("waren-liste").appendChild(neu("div", "", "w-gruppe")), d = box.daten = { weg: false, box: box };
+    d.name = feld(box, "Warengruppe", "text", g.name);
+    d.name.maxLength = 60;
+    var liste = d.liste = box.appendChild(neu("div")), reihe = box.appendChild(neu("div", "", "w-knoepfe"));
+    g.ware.forEach(function (a) { artikelHinzu(liste, a); });
+    kleinerKnopf(reihe, "Neuer Artikel", function () { artikelHinzu(liste, { je: "kg", start: 500, schritt: 250 }, true).name.focus(); melde("", "", "waren-meldung"); });
+    kleinerKnopf(reihe, "Gruppe nach oben", function () { verschieben(box, true, this); });
+    kleinerKnopf(reihe, "Gruppe nach unten", function () { verschieben(box, false, this); });
+    kleinerKnopf(reihe, "Gruppe löschen", function () { d.weg = true; zeigen(); melde("", "", "waren-meldung"); zKnopf.focus(); });
+    var zurueck = box.appendChild(neu("p", "", "job-weg w-weg")), zText = zurueck.appendChild(neu("span")), zKnopf = kleinerKnopf(zurueck, "Rückgängig", function () { d.weg = false; zeigen(); d.name.focus(); });
+    function zeigen() {
+      d.name.kasten.hidden = liste.hidden = reihe.hidden = d.weg;
+      zurueck.hidden = !d.weg;
+      zText.textContent = "„" + (d.name.value.trim() || "Neue Gruppe") + "“ wird beim Speichern mit allen Artikeln gelöscht.";
+    }
+    d.name.addEventListener("input", function () { melde("", "", "waren-meldung"); });
+    zeigen();
+    return d;
+  }
+  function kinder(x) { return [].map.call(x.children, function (k) { return k.daten; }).filter(function (d) { return d && !d.weg; }); }
+  function warenAufbauen() {
+    var W = window.WAREN;
+    if (!$("waren-schritt")) return;
+    if (!W) { $("waren-schritt").hidden = true; return; }
+    warenStand = JSON.stringify(W);
+    W.gruppen.forEach(gruppeHinzu);
+    $("waren-tage").value = W.tageImVoraus;
+    $("waren-vorlauf").value = W.vorlaufStunden;
+    ["waren-tage", "waren-vorlauf"].forEach(function (id) { $(id).addEventListener("input", function () { melde("", "", "waren-meldung"); }); });
+    $("gruppe-neu").addEventListener("click", function () { gruppeHinzu({ name: "", ware: [] }).name.focus(); melde("", "", "waren-meldung"); });
+  }
+  /* Liest die Eingaben. Beim ersten Fehler: Meldung, Artikel aufklappen, Feld anspringen */
+  function warenLesen() {
+    var gesehen = {}, gruppen = {}, W = {};
+    function halt(d, f, t) { if (d.details && f !== d.preis) d.details.open = true; f.focus(); throw new Fehler(t); }
+    function knapp(f) { return f.value.replace(/\s+/g, " ").trim(); }
+    function ganz(d, f, von, bis, t) { var v = f.value.trim(); if (!/^\d+$/.test(v) || +v < von || +v > bis) halt(d, f, t + ": Bitte eine ganze Zahl von " + von + " bis " + bis + " eintragen."); return +v; }
+    W.vorlaufStunden = ganz({}, $("waren-vorlauf"), 0, 168, "Vorlauf in Stunden");
+    W.tageImVoraus = ganz({}, $("waren-tage"), 1, 30, "Öffnungstage im Voraus");
+    W.gruppen = kinder($("waren-liste")).map(function (g) {
+      var gn = knapp(g.name);
+      if (!gn) halt(g, g.name, "Bitte geben Sie der Warengruppe einen Namen oder löschen Sie die Gruppe.");
+      if (gruppen[gn]) halt(g, g.name, "Die Warengruppe „" + gn + "“ gibt es zweimal.");
+      gruppen[gn] = true;
+      return { name: gn, ware: kinder(g.liste).map(function (d) {
+        var n = knapp(d.name), info = knapp(d.info), t = "„" + n + "“", p = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(d.preis.value.replace(/€|\s/g, "")), stueck = d.je.value === "Stück", a = {};
+        if (!n) halt(d, d.name, "Bitte geben Sie einen Namen ein oder löschen Sie den Artikel.");
+        if (gesehen[n + "|" + info]) halt(d, d.name, t + " gibt es zweimal. Bitte ändern Sie Namen oder Zusatz.");
+        gesehen[n + "|" + info] = true;
+        var preis = p ? +(p[1] + "." + (p[2] || "0")) : 0;
+        if (!(preis > 0)) halt(d, d.preis, t + ": Bitte den Preis so eintragen: 11,90");
+        if (!d.aktiv.checked) a.aktiv = false;
+        a.name = n;
+        if (info) a.info = info;
+        a.preis = preis;
+        a.je = d.je.value;
+        if (stueck && d.inhalt.value.trim()) a.inhalt = ganz(d, d.inhalt, 1, 20000, t + ", Füllmenge");
+        a.start = ganz(d, d.start, stueck ? 1 : 50, stueck ? 99 : 20000, t + ", Anfangsmenge");
+        a.schritt = ganz(d, d.schritt, stueck ? 1 : 10, stueck ? 99 : 20000, t + ", Schritt");
+        if (d.zutaten.value.trim()) a.zutaten = knapp(d.zutaten);
+        return a;
+      }) };
+    });
+    if (!W.gruppen.some(function (g) { return g.ware.some(function (a) { return a.aktiv !== false; }); })) throw new Fehler("Es ist kein Artikel sichtbar. Bitte setzen Sie mindestens einen Haken.");
+    return W;
+  }
+  function warenSenden() {
+    var b = "waren-meldung", W, z, daten = "";
+    try { W = warenLesen(); } catch (f) { return melde(fehlertext(f), "fehler", b); }
+    if (!(z = zugang(b))) return;
+    sperren(true);
+    melde("Die Artikel werden gespeichert …", "", b);
+    holen(z.repo, z.schluessel, WAREN_ZIEL).then(function (alt) {
+      try { alt = jsLesen(alt, "WAREN"); } catch (e) { throw new Fehler("Die gespeicherte Artikelliste ließ sich nicht lesen. Es wurde nichts geändert."); }
+      /* Testbetrieb und Serveradresse bleiben, wie sie sind */
+      var ganz = { test: !!alt.test, server: alt.server || "", vorlaufStunden: W.vorlaufStunden, tageImVoraus: W.tageImVoraus, gruppen: W.gruppen };
+      daten = JSON.stringify(ganz);
+      if (JSON.stringify(alt) !== warenStand && JSON.stringify(alt) !== daten) throw new Fehler("Die Artikel wurden inzwischen geändert, und diese Seite zeigt noch den alten Stand. Es wurde nichts gespeichert. Laden Sie die Seite in etwa zehn Minuten neu.");
+      return schreiben(z.repo, z.schluessel, WAREN_ZIEL, text(WAREN_KOPF + JSON.stringify(ganz, null, 2) + ";\n"), "Artikel und Preise geändert", "Die Artikel sind schon genau so gespeichert. Es wurde nichts geändert.");
+    }).then(function () {
+      warenStand = daten;
+      [].slice.call(document.querySelectorAll(".w-gruppe, .w-artikel")).forEach(function (x) { if (x.daten.weg) x.remove(); });
+      melde("Gespeichert. In etwa zehn Minuten sind die Änderungen überall auf der Website zu sehen.", "gut", b);
+    }).catch(function (f) { melde(fehlertext(f), f && f.unveraendert ? "" : "fehler", b); }).then(function () { sperren(false); });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     zeitenAufbauen();
     jobsAufbauen();
+    warenAufbauen();
     var h = window.HINWEIS || {};
     $("hinweis-aktiv").checked = !!h.aktiv;
     $("hinweis-text").value = h.text || "";
@@ -559,6 +750,7 @@
       if (e.submitter === $("hinweis-senden")) hinweisSenden();
       else if (e.submitter === $("zeiten-senden")) zeitenSenden();
       else if (e.submitter === $("jobs-senden")) jobsSenden();
+      else if (e.submitter === $("waren-senden")) warenSenden();
       else if (e.submitter === $("senden")) wochenblattSenden();
     });
     /* Eingabetaste soll nichts versehentlich veröffentlichen */

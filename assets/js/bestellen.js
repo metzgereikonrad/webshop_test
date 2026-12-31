@@ -1,5 +1,5 @@
-/* Warenkorb zum Vorbestellen und Abholen.
-   Steht in waren.js eine Serveradresse, geht die Vorbestellung dorthin: E-Mail, Abholnummer und Etikett macht dann der Server.
+/* Warenkorb zum Reservieren und Abholen.
+   Steht in waren.js eine Serveradresse, geht die Reservierung dorthin: E-Mail, Abholnummer und Etikett macht dann der Server.
    Ohne Adresse wird alles nur vorgeführt: Es wird nichts verschickt, das Etikett erscheint auf dem Bildschirm. */
 (function () {
   "use strict";
@@ -68,7 +68,7 @@
   /* Kalender: wählbar sind nur Tage, an denen geöffnet ist und die Vorlaufzeit reicht */
   var monat = null, WOCHEN = 10;
   function datum(tag) { return new Date(tag + "T00:00:00Z"); }
-  /* Letzter Tag, für den vorbestellt werden kann: der dritte mögliche Öffnungstag (Anzahl steht in waren.js) */
+  /* Letzter Tag, für den reserviert werden kann: der dritte mögliche Öffnungstag (Anzahl steht in waren.js) */
   function letzter() {
     var d = datum(frueh().tag), n = 0, tag = "";
     for (var i = 0; i <= WOCHEN * 7 && n < W.tageImVoraus; i++, d = plus(d, 1)) if (zeiten(iso(d)).length) { tag = iso(d); n++; }
@@ -158,20 +158,28 @@
     k.addEventListener("click", was);
     return k;
   }
+  function sichtbar(a) { return a.aktiv !== false; }
   function wareBauen() {
     var nr = 0;
     W.gruppen.forEach(function (g) {
+      /* Ausgeblendete Artikel und leere Gruppen erscheinen nicht */
+      if (!g.ware.some(sichtbar)) return;
       var s = $("ware").appendChild(neu("section", "", "gruppe"));
       var titel = s.appendChild(neu("h2", g.name)), sprung = $("sprung").appendChild(neu("a", g.name));
       titel.id = "gruppe-" + ($("sprung").children.length);
       sprung.href = "#" + titel.id;
       var ul = s.appendChild(neu("ul", "", "ware"));
-      g.ware.forEach(function (a) {
+      g.ware.filter(sichtbar).forEach(function (a) {
         a.id = "w" + ++nr;
         alle.push(a);
         var li = ul.appendChild(neu("li")), text = li.appendChild(neu("div", "", "was")), g2 = grundpreis(a);
         text.appendChild(neu("h3", a.name));
         if (a.info) text.appendChild(neu("span", a.info));
+        if (a.zutaten) {
+          var zu = text.appendChild(neu("details"));
+          zu.appendChild(neu("summary", "Zutaten und Allergene"));
+          zu.appendChild(neu("p", a.zutaten));
+        }
         var p = li.appendChild(neu("div", "", "kostet"));
         p.appendChild(neu("b", preis(a)));
         if (g2) p.appendChild(neu("span", g2));
@@ -306,7 +314,7 @@
       var li = ul.appendChild(neu("li"));
       li.appendChild(neu("i"));
       li.appendChild(neu("b", menge(a, korb[a.id])));
-      li.appendChild(neu("span", a.name + (a.inhalt ? " (" + a.info.replace(" ", "\u00a0") + ")" : "")));
+      li.appendChild(neu("span", a.name + (a.inhalt ? " (" + a.inhalt + "\u00a0g)" : "")));
     });
     if (wert("bemerkung")) {
       var w = e.appendChild(neu("div", "", "e-wunsch"));
@@ -317,7 +325,7 @@
     s.appendChild(neu("span", "Etwa"));
     s.appendChild(neu("span", euro(gesamt())));
     var f = e.appendChild(neu("div", "", "e-fuss")), zeit = f.appendChild(neu("span")), logo = f.appendChild(neu("img"));
-    zeit.textContent = "Bestellt " + new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date());
+    zeit.textContent = "Reserviert " + new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date());
     logo.src = "assets/images/schriftzug-schwarz.svg";
     logo.alt = "Metzgerei Konrad";
   }
@@ -363,14 +371,14 @@
         zeigen("schritt");
       })
       .catch(function () { sendeFehler("Der Bestellserver ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: 09365 / 2069251"); })
-      .then(function () { knopf.disabled = false; knopf.textContent = "Vorbestellung absenden"; });
+      .then(function () { knopf.disabled = false; knopf.textContent = "Unverbindlich reservieren"; });
   }
-  /* Welche Tage sind voll, nimmt der Laden gerade Vorbestellungen an? */
+  /* Welche Tage sind voll, nimmt der Laden gerade Reservierungen an? */
   function serverFragen() {
     return fetch(SERVER + "/bestellen.php", { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (a) {
       volleTage = a.voll || [];
       naechsterTermin();
-      if (a.pause) sendeFehler("Wir nehmen gerade keine Vorbestellungen im Internet an. Rufen Sie uns gern an: 09365 / 2069251");
+      if (a.pause) sendeFehler("Wir nehmen gerade keine Reservierungen im Internet an. Rufen Sie uns gern an: 09365 / 2069251");
     }).catch(function () { /* beim Absenden kommt eine Meldung */ });
   }
   function naechsterTermin() {
@@ -411,14 +419,15 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!W || !$("ware")) return;
     /* Seite und Skript müssen vom selben Stand sein, sonst lieber ein Hinweis als eine kaputte Liste */
-    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis", "mail-probe", "senden-fehler"].some(function (id) { return !$(id); })) {
+    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis", "mail-probe", "senden-fehler", "vorlauf"].some(function (id) { return !$(id); })) {
       $("ware").appendChild(neu("p", "Diese Seite wurde gerade aktualisiert. Bitte laden Sie sie neu, am Computer mit Strg und F5."));
       return;
     }
     wareBauen();
     tagWaehlen("");
     $("test").hidden = !W.test;
-    $("tage-hinweis").textContent = W.tageImVoraus > 1 ? "Vorbestellen können Sie immer für unsere nächsten " + W.tageImVoraus + " Öffnungstage." : "Vorbestellen können Sie immer für unseren nächsten Öffnungstag.";
+    $("vorlauf").textContent = W.vorlaufStunden > 0 ? "Bitte mindestens " + W.vorlaufStunden + (W.vorlaufStunden === 1 ? " Stunde" : " Stunden") + " vorher reservieren." : "";
+    $("tage-hinweis").textContent = W.tageImVoraus > 1 ? "Reservieren können Sie immer für unsere nächsten " + W.tageImVoraus + " Öffnungstage." : "Reservieren können Sie immer für unseren nächsten Öffnungstag.";
     naechsterTermin();
     $("mail-probe").hidden = !!SERVER;
     if (SERVER) { $("test").firstElementChild.textContent = "Testseite: Artikel und Preise sind nur Beispiele."; serverFragen(); }
