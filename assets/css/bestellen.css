@@ -1,5 +1,33 @@
 /* Bestellseite mit Warenkorb */
 .test-hinweis{background:var(--senf);color:#2b2520;padding-block:.8rem;font-weight:650}
+/* Click & Collect: Abholort, Ablauf, Warengruppen */
+.cc .karo{display:grid;place-items:center;padding:2rem var(--rand)}
+.abholort{width:min(100%,25rem);padding:1.4rem 1.6rem 1.5rem;background:var(--hell);border-top:6px solid var(--schuerze)}
+.abholort h2{font-size:1.45rem}
+.abholort p{margin-top:.5rem}
+.abholort strong{display:block;font-size:1.25rem;line-height:1.35;color:var(--schuerze)}
+#naechster{margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--linie)}
+.ablauf{background:var(--hell);border-bottom:1px solid var(--linie);padding-block:1.6rem}
+.ablauf ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 2rem;margin-block:0;list-style:none;counter-reset:s}
+.ablauf li{position:relative;min-height:3rem;padding-left:3.9rem;line-height:1.4;counter-increment:s}
+.ablauf li::before{content:counter(s);position:absolute;left:0;top:.1rem;width:2.9rem;height:2.9rem;border-radius:50%;background:var(--schuerze);color:#fff;font:800 1.45rem/2.9rem var(--kopf);text-align:center}
+.ablauf b{display:block;font:700 1.2rem/1.3 var(--kopf);color:var(--braun)}
+.gruppen-wahl{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2.2rem}
+.gruppen-wahl a{padding:.5rem 1.1rem;border:2px solid var(--schuerze);border-radius:3px;background:var(--hell);font-weight:650;text-decoration:none}
+.gruppen-wahl a:hover{background:var(--schuerze);color:#fff}
+/* Leiste am unteren Rand, sobald etwas im Korb liegt */
+.leiste{position:sticky;bottom:0;z-index:8;background:var(--hell);border-top:3px solid var(--schuerze);padding-block:.7rem}
+.leiste .innen{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.leiste p{line-height:1.3}
+.leiste span{white-space:nowrap}
+.leiste .knopf{padding:.65rem 1.2rem;white-space:nowrap}
+html:has(.leiste:not([hidden])) :is(.keks,.nach-oben){bottom:6rem}
+/* Stand im Fenster */
+.stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;list-style:none;margin:0 0 1.2rem;padding:0}
+.stand li{padding-top:.35rem;border-top:5px solid var(--sand);font-size:1rem;line-height:1.3;color:var(--leise)}
+.stand .fertig{border-color:var(--schuerze)}
+.stand [aria-current]{border-color:var(--schuerze);font-weight:700;color:var(--schuerze)}
+.ort{color:var(--leise)}
 .gruppe+.gruppe{margin-top:2.8rem}
 .ware{list-style:none;margin:1rem 0 0;padding:0;border-top:2px solid var(--schuerze);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,5vw,5rem)}
 .ware li{display:grid;grid-template-columns:minmax(0,1fr) 8.2rem 10.5rem;gap:.4rem 1rem;align-items:center;padding:.95rem 0;border-bottom:1px solid var(--linie)}
@@ -26,6 +54,7 @@
   .korb-knopf{width:2.75rem}
   .js .menue-knopf{padding:.75rem .7rem}
 }
+@media (max-width:26rem){.leiste .knopf{padding-inline:.8rem;font-size:1.05rem}}
 @media (max-width:22rem){.kopf>.innen{gap:.4rem}.kopf .marke img{height:30px}.waehlen .zaehler{width:9.4rem}}
 /* Popup mit Korb und Angaben */
 .korb{width:min(42rem,calc(100% - 2rem));max-width:none;max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);margin:auto;padding:0;border:0;border-radius:4px;background:var(--hell);color:var(--text);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 12px 40px rgba(0,0,0,.35)}
@@ -107,6 +136,7 @@ html:has(.korb[open]){overflow:hidden}
 .kalender td button:disabled{background:transparent;color:#75695c;font-weight:400;cursor:default;text-decoration:line-through}
 .paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem}
 @media (max-width:64rem){.ware{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:50rem){html:has(.leiste:not([hidden])) .nach-oben{display:none}.ablauf ol{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:40rem){
   .zahlarten ul{grid-template-columns:minmax(0,1fr)}
   .ware li{grid-template-columns:minmax(0,1fr) auto}

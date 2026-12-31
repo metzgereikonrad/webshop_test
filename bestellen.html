@@ -7,19 +7,19 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vorbestellen und abholen | Metzgerei Konrad</title>
+  <title>Click &amp; Collect | Metzgerei Konrad</title>
   <meta name="robots" content="noindex">
-  <meta name="description" content="Ware der Metzgerei Konrad vorbestellen und in Güntersleben abholen.">
+  <meta name="description" content="Click &amp; Collect bei der Metzgerei Konrad: Ware online aussuchen, Termin wählen und in Güntersleben abholen.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="stylesheet" href="assets/css/stil.css?v=30">
-  <link rel="stylesheet" href="assets/css/bestellen.css?v=14">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=16">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
   <script src="assets/js/waren.js?v=4"></script>
-  <script src="assets/js/bestellen.js?v=13"></script>
+  <script src="assets/js/bestellen.js?v=16"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -55,24 +55,41 @@
   <aside class="zustand" data-status hidden aria-label="Öffnungsstatus"><div class="innen"><p></p></div></aside>
 
   <main id="inhalt">
-<section class="buehne">
+<section class="buehne cc">
       <div class="schuerze">
-        <h1>Vorbestellen und abholen</h1>
-        <p>Stellen Sie sich Ihren Einkauf zusammen. Wir richten alles her, Sie holen es bei uns im Geschäft ab und bezahlen dort.</p>
+        <h1>Click &amp; Collect</h1>
+        <p>Online aussuchen, im Laden abholen. Wir richten Ihre Ware zum Wunschtermin her, bezahlt wird erst bei der Abholung.</p>
       </div>
-      <figure class="karo"></figure>
+      <div class="karo">
+        <div class="abholort">
+          <h2>Abholung in Güntersleben</h2>
+          <p>Metzgerei Konrad<br>Rimparer Str. 4, 97261 Güntersleben</p>
+          <p id="naechster" hidden>Nächster freier Termin <strong id="naechster-text"></strong></p>
+        </div>
+      </div>
     </section>
     <div class="test-hinweis" id="test" hidden><div class="innen">Testseite: Artikel und Preise sind nur Beispiele. Es wird nichts bestellt.</div></div>
 
+    <section class="ablauf" aria-label="So funktioniert Click &amp; Collect">
+      <ol class="innen">
+        <li><b>Aussuchen</b> Ware und Menge in den Warenkorb legen</li>
+        <li><b>Termin wählen</b> Tag und Uhrzeit angeben, per E-Mail bestätigen</li>
+        <li><b>Abholen</b> Abholnummer nennen, im Laden bezahlen</li>
+      </ol>
+    </section>
+
     <section class="teil">
       <div class="innen">
+        <nav class="gruppen-wahl" id="sprung" aria-label="Warengruppen"></nav>
         <div id="ware"><noscript><p>Für den Warenkorb wird JavaScript benötigt. Bestellen Sie gern telefonisch unter 09365 / 2069251.</p></noscript></div>
 
       </div>
     </section>
+    <div class="leiste" id="leiste" hidden><div class="innen"><p><b id="leiste-zahl"></b> <span id="leiste-summe"></span></p><button class="knopf" type="button" id="leiste-knopf">Abholtermin wählen</button></div></div>
     <dialog class="korb" id="korb" aria-labelledby="korb-titel">
       <div class="korb-kopf"><h2 id="korb-titel" tabindex="-1">Ihr Warenkorb</h2><button class="rund" id="korb-schliessen" type="button" aria-label="Warenkorb schließen">×</button></div>
       <div class="korb-innen">
+      <ol class="stand" id="stand" aria-label="Stand Ihrer Vorbestellung" hidden><li>Korb und Termin</li><li>Bestätigen</li><li>Abholen</li></ol>
       <p id="korb-leer">Noch leer. Wählen Sie Ihre Ware aus der Liste.</p>
       <div id="korb-voll" hidden>
         <div class="korb-spalten"><span>Artikel</span><span>Menge</span><span>Preis</span></div>
@@ -81,7 +98,8 @@
         <p class="klein">Inklusive Mehrwertsteuer</p>
         <p class="hinweis">Eine Differenz von 5 Gramm +/- kann vorkommen. Der Endpreis wird bei der Abholung berechnet.</p>
         <form id="bestellen" novalidate>
-          <h3>Abholung</h3>
+          <h3>Wann möchten Sie abholen?</h3>
+          <p class="ort">Metzgerei Konrad, Rimparer Str. 4, 97261 Güntersleben</p>
           <span class="feldname" id="tag-name">Tag</span>
           <input type="hidden" id="tag">
           <button class="tag-knopf" id="tag-knopf" type="button" aria-expanded="false" aria-controls="kalender" aria-describedby="tag-name tag-fehler">Tag im Kalender wählen</button><span class="fehler-text" id="tag-fehler" role="alert"></span>

@@ -154,7 +154,9 @@
     var nr = 0;
     W.gruppen.forEach(function (g) {
       var s = $("ware").appendChild(neu("section", "", "gruppe"));
-      s.appendChild(neu("h2", g.name));
+      var titel = s.appendChild(neu("h2", g.name)), sprung = $("sprung").appendChild(neu("a", g.name));
+      titel.id = "gruppe-" + ($("sprung").children.length);
+      sprung.href = "#" + titel.id;
       var ul = s.appendChild(neu("ul", "", "ware"));
       g.ware.forEach(function (a) {
         a.id = "w" + ++nr;
@@ -171,6 +173,7 @@
         a.rein.setAttribute("aria-label", a.name + " in den Korb");
         a.rein.addEventListener("click", function () { mehr(a); a.plus.focus(); });
         a.zaehler = neu("div", "", "zaehler");
+        a.zaehler.hidden = true;
         a.minus = runder("−", a.name + ": weniger", function () { weniger(a); if (!korb[a.id]) a.rein.focus(); });
         a.zahl = neu("output");
         a.plus = runder("+", a.name + ": mehr", function () { mehr(a); });
@@ -181,6 +184,13 @@
   }
   function gewaehlt() { return alle.filter(function (a) { return korb[a.id]; }); }
   function gesamt() { return gewaehlt().reduce(function (s, a) { return s + summe(a, korb[a.id]); }, 0); }
+  function stand(n) {
+    $("stand").hidden = !n;
+    [].forEach.call($("stand").children, function (li, i) {
+      li.className = i + 1 < n ? "fertig" : "";
+      if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  }
   function zeichnen() {
     if (gewaehlt().length) $("danke").hidden = true;
     $("schritt").hidden = true;
@@ -215,6 +225,11 @@
     $("korb-leer").hidden = liste.length > 0;
     $("korb-voll").hidden = !liste.length;
     $("summe").textContent = euro(gesamt());
+    /* Leiste am unteren Rand und Stand im Fenster */
+    $("leiste").hidden = !liste.length;
+    $("leiste-zahl").textContent = liste.length + " Artikel";
+    $("leiste-summe").textContent = "etwa " + $("summe").textContent;
+    stand(liste.length ? 1 : 0);
     /* Zähler am Symbol: Anzahl verschiedener Artikel */
     var z = $("korb-zahl");
     if (String(liste.length) !== z.textContent && liste.length) { z.classList.remove("neu"); void z.offsetWidth; z.classList.add("neu"); }
@@ -284,6 +299,7 @@
     $("mail-ware").textContent = "";
     gewaehlt().forEach(function (a) { $("mail-ware").appendChild(neu("li", menge(a, korb[a.id]) + " " + a.name)); });
     $("korb-voll").hidden = $("weiter").hidden = true;
+    stand(2);
     zeigen("schritt");
   }
   function zeigen(id) {
@@ -299,11 +315,12 @@
   function bestaetigt() {
     var nr = String(Math.floor(101 + Math.random() * 899));
     etikett(nr);
-    $("danke-text").textContent = "Ihre Vorbestellung ist bestätigt. Abholung: " + abholung() + ". Den Endpreis berechnen wir bei der Abholung, bezahlt wird im Geschäft.";
+    $("danke-text").textContent = "Ihre Vorbestellung ist bestätigt. Abholung: " + abholung() + ". Nennen Sie im Laden einfach Ihre Abholnummer. Dort berechnen wir den Endpreis und Sie bezahlen.";
     $("danke-nr").textContent = nr;
     korb = {};
     zeichnen();
     $("korb-leer").hidden = true;
+    stand(3);
     zeigen("danke");
   }
   function vonVorn() {
@@ -316,9 +333,19 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     if (!W || !$("ware")) return;
+    /* Seite und Skript müssen vom selben Stand sein, sonst lieber ein Hinweis als eine kaputte Liste */
+    if (["schritt", "stand", "leiste", "sprung", "naechster"].some(function (id) { return !$(id); })) {
+      $("ware").appendChild(neu("p", "Diese Seite wurde gerade aktualisiert. Bitte laden Sie sie neu, am Computer mit Strg und F5."));
+      return;
+    }
     wareBauen();
     tagWaehlen("");
     $("test").hidden = !W.test;
+    var erster = ersterFreier(frueh().tag, iso(plus(datum(frueh().tag), WOCHEN * 7)));
+    if (erster) {
+      $("naechster-text").textContent = langesDatum(erster) + ", ab " + uhrzeiten(erster)[0] + "\u00a0Uhr";
+      $("naechster").hidden = false;
+    }
     $("tag-knopf").addEventListener("click", function () { kalender($("kalender").hidden); });
     $("kalender").addEventListener("keydown", kalenderTaste);
     $("kal-zurueck").addEventListener("click", function () { blaettern(-1); });
@@ -337,11 +364,13 @@
     $("zurueck").addEventListener("click", zurueck);
     $("nochmal").addEventListener("click", vonVorn);
     zeichnen();
-    var korbFenster = $("korb");
-    $("korb-oeffnen").addEventListener("click", function () { korbFenster.showModal(); $("korb-titel").focus(); });
+    var korbFenster = $("korb"), von = $("korb-oeffnen");
+    [$("korb-oeffnen"), $("leiste-knopf")].forEach(function (k) {
+      k.addEventListener("click", function () { von = k; korbFenster.showModal(); $("korb-titel").focus(); });
+    });
     $("korb-schliessen").addEventListener("click", function () { korbFenster.close(); });
     $("weiter").addEventListener("click", function () { korbFenster.close(); });
     korbFenster.addEventListener("click", function (e) { if (e.target === korbFenster) korbFenster.close(); });   // Klick neben das Fenster
-    korbFenster.addEventListener("close", function () { kalender(false); $("korb-oeffnen").focus({ preventScroll: true }); });
+    korbFenster.addEventListener("close", function () { kalender(false); ($("leiste").hidden ? $("korb-oeffnen") : von).focus({ preventScroll: true }); });
   });
 })();
