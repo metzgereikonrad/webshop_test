@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- Technische Sperre: Der Browser lädt nur Dateien vom eigenen Server.
        Einzige Ausnahme ist der 360°-Rundgang, und der erst nach einem Klick. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://bestellung.metzgerei-konrad-gue.de; frame-src https://www.google.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Click &amp; Collect | Metzgerei Konrad</title>
@@ -12,14 +12,14 @@
   <meta name="description" content="Click &amp; Collect bei der Metzgerei Konrad: Ware online aussuchen, Termin wählen und in Güntersleben abholen.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="stylesheet" href="assets/css/stil.css?v=30">
-  <link rel="stylesheet" href="assets/css/bestellen.css?v=18">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=20">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
-  <script src="assets/js/waren.js?v=5"></script>
-  <script src="assets/js/bestellen.js?v=19"></script>
+  <script src="assets/js/waren.js?v=6"></script>
+  <script src="assets/js/bestellen.js?v=22"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -133,25 +133,31 @@
               <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="11" height="20" rx="2"/><path d="M8.5 18.5h2M18 8.5a5 5 0 0 1 0 7M20.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>Mit dem Handy <small>Google Pay, Apple Pay</small></span></li>
             </ul>
           </div>
-          <button class="knopf" type="submit">Vorbestellung absenden</button>
+          <div class="falle" aria-hidden="true"><label for="firma">Dieses Feld bitte leer lassen</label><input id="firma" type="text" tabindex="-1" autocomplete="off"></div>
+          <span class="fehler-text" id="senden-fehler" role="alert"></span>
+          <button class="knopf" type="submit" id="senden">Vorbestellung absenden</button>
           <p class="klein">Bitte mindestens 24 Stunden vorher bestellen. Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
         </form>
       </div>
       <div class="danach" id="schritt" hidden>
         <h3 id="schritt-titel" tabindex="-1">Bitte noch bestätigen</h3>
-        <p>Wir haben eine E-Mail an <strong id="schritt-mail"></strong> geschickt. <strong>Erst mit dem Klick auf den Link darin ist Ihre Vorbestellung bei uns eingegangen.</strong></p>
+        <p>Wir haben eine E-Mail an <strong id="schritt-mail"></strong> geschickt. <strong>Erst mit dem Klick auf den Link darin ist Ihre Vorbestellung bei uns eingegangen.</strong> <span id="schritt-frist">Der Link gilt 30 Minuten.</span></p>
         <p class="klein">Keine E-Mail da? Schauen Sie bitte auch im Spam-Ordner nach.</p>
+        <div id="mail-probe">
         <p class="klein abstand">Test: Es wird nichts verschickt. So sähe die E-Mail aus:</p>
         <div class="mail">
           <p class="mail-kopf"><b>Bitte bestätigen Sie Ihre Vorbestellung</b><br><span>Von: Metzgerei Konrad, info@metzgerei-konrad-gue.de</span></p>
           <img class="mail-logo" src="assets/images/logo-schriftzug.webp?v=2" alt="Metzgerei Konrad, Inh. Oliver Junghardt" width="840" height="193">
           <p id="mail-text"></p>
           <ul id="mail-ware"></ul>
-          <button class="knopf" type="button" id="bestaetigen">Vorbestellung bestätigen</button>
+          <p>Ungefähre Summe: <b id="mail-summe"></b> inklusive Mehrwertsteuer. Der Endpreis wird bei der Abholung berechnet, bezahlt wird im Geschäft.</p>
+          <button class="knopf" type="button" id="bestaetigen">Vorbestellung zahlungspflichtig bestätigen</button>
+          <p class="klein">Der Link gilt 30 Minuten.</p>
           <p class="klein">Sie haben nichts bestellt? Dann löschen Sie diese E-Mail einfach.</p>
           <p class="mail-fuss">Metzgerei Konrad, Inh. Oliver Junghardt<br>Rimparer Str. 4, 97261 Güntersleben<br>09365 / 2069251</p>
         </div>
         <button class="knopf zweit" type="button" id="zurueck">Angaben ändern</button>
+        </div>
       </div>
       <div class="danach" id="danke" hidden>
         <h3 id="danke-titel" tabindex="-1">Danke für Ihre Vorbestellung</h3>

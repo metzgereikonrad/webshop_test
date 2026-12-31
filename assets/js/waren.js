@@ -5,6 +5,7 @@
    inhalt:  Füllmenge in Gramm bei Dosen und Gläsern, daraus wird der Preis je Kilo berechnet */
 window.WAREN = {
   test: true,
+  server: "",             // Adresse des Bestellservers, zum Beispiel "https://bestellung.metzgerei-konrad-gue.de". Leer: Es wird nur vorgeführt
   vorlaufStunden: 24,
   tageImVoraus: 3,        // so viele Öffnungstage sind im Kalender wählbar, Ruhetage und Urlaub zählen nicht mit
   gruppen: [

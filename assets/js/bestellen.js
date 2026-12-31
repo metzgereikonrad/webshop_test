@@ -1,11 +1,11 @@
 /* Warenkorb zum Vorbestellen und Abholen.
-   TEST: Es wird nichts verschickt oder gespeichert, das Etikett erscheint nur auf dem Bildschirm.
-   Für den echten Betrieb nimmt ein kleiner Server die Vorbestellung an und gibt sie an den Etikettendrucker weiter. */
+   Steht in waren.js eine Serveradresse, geht die Vorbestellung dorthin: E-Mail, Abholnummer und Etikett macht dann der Server.
+   Ohne Adresse wird alles nur vorgeführt: Es wird nichts verschickt, das Etikett erscheint auf dem Bildschirm. */
 (function () {
   "use strict";
   var W = window.WAREN, Z = (window.METZGEREI || {}).oeffnungszeiten || {}, H = window.HINWEIS || {};
   var TAGE = ["sonntag", "montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag"];
-  var alle = [], korb = {};
+  var alle = [], korb = {}, SERVER = (W && W.server || "").replace(/\/+$/, ""), volleTage = [];
 
   function $(id) { return document.getElementById(id); }
   function neu(art, text, klasse) {
@@ -45,7 +45,8 @@
       .formatToParts(new Date(Date.now() + W.vorlaufStunden * 36e5)).forEach(function (x) { p[x.type] = x.value; });
     return { tag: p.year + "-" + p.month + "-" + p.day, zeit: p.hour * 60 + +p.minute };
   }
-  function uhrzeiten(tag) { return vergeben(tag) >= HOECHSTENS ? [] : zeiten(tag); }
+  function voll(tag) { return SERVER ? volleTage.indexOf(tag) > -1 : vergeben(tag) >= HOECHSTENS; }
+  function uhrzeiten(tag) { return voll(tag) ? [] : zeiten(tag); }
   function zeiten(tag) {
     var h = offen(new Date(tag + "T00:00:00Z")), f = frueh(), liste = [];
     if (!h || tag < f.tag) return liste;
@@ -323,13 +324,59 @@
   function bestellen(e) {
     e.preventDefault();
     if (!pruefen()) return;
+    if (SERVER) return senden();
     $("schritt-mail").textContent = wert("email");
     $("mail-text").textContent = "Guten Tag " + wert("vorname") + " " + wert("nachname") + ", Sie möchten am " + abholung() + " abholen:";
     $("mail-ware").textContent = "";
+    $("mail-summe").textContent = euro(gesamt());
     gewaehlt().forEach(function (a) { $("mail-ware").appendChild(neu("li", menge(a, korb[a.id]) + " " + a.name)); });
     $("korb-voll").hidden = $("weiter").hidden = true;
     stand(2);
     zeigen("schritt");
+  }
+  /* Echter Betrieb: an den Server schicken */
+  function sendeFehler(text) { $("senden-fehler").textContent = text; }
+  function senden() {
+    var knopf = $("senden"), mail = wert("email"), felder = { firma: $("firma").value, tag: wert("tag"), zeit: wert("zeit") };
+    if (knopf.disabled) return;
+    ["vorname", "nachname", "email", "telefon", "bemerkung"].forEach(function (id) { felder[id] = wert(id); });
+    felder.ware = gewaehlt().map(function (a) { return { name: a.name, info: a.info || "", je: a.je, preis: a.preis, menge: korb[a.id] }; });
+    knopf.disabled = true;
+    knopf.textContent = "Wird gesendet …";
+    sendeFehler("");
+    fetch(SERVER + "/bestellen.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(felder), credentials: "omit" })
+      .then(function (r) { return r.json(); })
+      .then(function (a) {
+        if (!a.ok) {
+          if (["tag", "vorname", "nachname", "email", "telefon"].indexOf(a.feld) > -1) { fehler(a.feld, a.text); $(a.feld === "tag" ? "tag-knopf" : a.feld).focus(); }
+          else sendeFehler(a.text);
+          if (a.feld === "tag") serverFragen();
+          return;
+        }
+        korb = {};
+        $("bestellen").reset();
+        tagWaehlen("");
+        zeichnen();
+        $("schritt-mail").textContent = mail;
+        $("korb-leer").hidden = true;
+        stand(2);
+        zeigen("schritt");
+      })
+      .catch(function () { sendeFehler("Der Bestellserver ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: 09365 / 2069251"); })
+      .then(function () { knopf.disabled = false; knopf.textContent = "Vorbestellung absenden"; });
+  }
+  /* Welche Tage sind voll, nimmt der Laden gerade Vorbestellungen an? */
+  function serverFragen() {
+    return fetch(SERVER + "/bestellen.php", { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (a) {
+      volleTage = a.voll || [];
+      naechsterTermin();
+      if (a.pause) sendeFehler("Wir nehmen gerade keine Vorbestellungen im Internet an. Rufen Sie uns gern an: 09365 / 2069251");
+    }).catch(function () { /* beim Absenden kommt eine Meldung */ });
+  }
+  function naechsterTermin() {
+    var erster = ersterFreier(frueh().tag, letzter());
+    if (erster) $("naechster-text").textContent = langesDatum(erster) + ", ab " + uhrzeiten(erster)[0] + "\u00a0Uhr";
+    $("naechster").hidden = !erster;
   }
   function zeigen(id) {
     $(id).hidden = false;
@@ -364,7 +411,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!W || !$("ware")) return;
     /* Seite und Skript müssen vom selben Stand sein, sonst lieber ein Hinweis als eine kaputte Liste */
-    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis"].some(function (id) { return !$(id); })) {
+    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis", "mail-probe", "senden-fehler"].some(function (id) { return !$(id); })) {
       $("ware").appendChild(neu("p", "Diese Seite wurde gerade aktualisiert. Bitte laden Sie sie neu, am Computer mit Strg und F5."));
       return;
     }
@@ -372,11 +419,9 @@
     tagWaehlen("");
     $("test").hidden = !W.test;
     $("tage-hinweis").textContent = W.tageImVoraus > 1 ? "Vorbestellen können Sie immer für unsere nächsten " + W.tageImVoraus + " Öffnungstage." : "Vorbestellen können Sie immer für unseren nächsten Öffnungstag.";
-    var erster = ersterFreier(frueh().tag, letzter());
-    if (erster) {
-      $("naechster-text").textContent = langesDatum(erster) + ", ab " + uhrzeiten(erster)[0] + "\u00a0Uhr";
-      $("naechster").hidden = false;
-    }
+    naechsterTermin();
+    $("mail-probe").hidden = !!SERVER;
+    if (SERVER) { $("test").firstElementChild.textContent = "Testseite: Artikel und Preise sind nur Beispiele."; serverFragen(); }
     $("tag-knopf").addEventListener("click", function () { kalender($("kalender").hidden); });
     $("kalender").addEventListener("keydown", kalenderTaste);
     $("kal-zurueck").addEventListener("click", function () { blaettern(-1); });
