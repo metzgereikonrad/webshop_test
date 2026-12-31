@@ -119,7 +119,7 @@
   }
   /* Pfeiltasten springen zum nächsten wählbaren Tag, auch über den Monat hinaus */
   function kalenderTaste(e) {
-    if (e.key === "Escape") { kalender(false); $("tag-knopf").focus(); return; }
+    if (e.key === "Escape") { e.preventDefault(); kalender(false); $("tag-knopf").focus(); return; }
     var schritt = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], von = e.target.dataset.datum;
     if (!schritt || !von) return;
     e.preventDefault();
@@ -200,9 +200,12 @@
     $("korb-leer").hidden = liste.length > 0;
     $("korb-voll").hidden = !liste.length;
     $("summe").textContent = euro(gesamt());
-    $("leiste").hidden = !liste.length;
-    document.body.classList.toggle("mit-leiste", liste.length > 0);
-    $("leiste-text").textContent = liste.length + " Artikel, " + $("summe").textContent;
+    /* Zähler am Symbol: Anzahl verschiedener Artikel */
+    var z = $("korb-zahl");
+    if (String(liste.length) !== z.textContent && liste.length) { z.classList.remove("neu"); void z.offsetWidth; z.classList.add("neu"); }
+    z.textContent = liste.length;
+    z.hidden = !liste.length;
+    $("korb-oeffnen").setAttribute("aria-label", "Warenkorb, " + (liste.length ? liste.length + " Artikel, " + $("summe").textContent : "leer"));
   }
 
   /* ---------- Absenden ---------- */
@@ -305,9 +308,11 @@
     $("bestellen").addEventListener("submit", bestellen);
     $("nochmal").addEventListener("click", vonVorn);
     zeichnen();
-    /* Untere Leiste auf dem Handy ausblenden, sobald der Warenkorb zu sehen ist */
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) {
-      document.body.classList.toggle("am-korb", e[e.length - 1].isIntersecting);
-    }, { rootMargin: "0px 0px -35% 0px" }).observe($("korb"));
+    var korbFenster = $("korb");
+    $("korb-oeffnen").addEventListener("click", function () { korbFenster.showModal(); $("korb-titel").focus(); });
+    $("korb-schliessen").addEventListener("click", function () { korbFenster.close(); });
+    $("weiter").addEventListener("click", function () { korbFenster.close(); });
+    korbFenster.addEventListener("click", function (e) { if (e.target === korbFenster) korbFenster.close(); });   // Klick neben das Fenster
+    korbFenster.addEventListener("close", function () { kalender(false); $("korb-oeffnen").focus({ preventScroll: true }); });
   });
 })();
