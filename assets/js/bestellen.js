@@ -192,8 +192,20 @@
     var liste = gewaehlt(), ul = $("korb-liste");
     ul.textContent = "";
     liste.forEach(function (a) {
-      var li = ul.appendChild(neu("li")), t = li.appendChild(neu("span", a.name));
-      t.appendChild(neu("small", menge(a, korb[a.id])));
+      var li = ul.appendChild(neu("li")), z = neu("div", "", "zaehler"), zahl = neu("output", menge(a, korb[a.id]));
+      li.appendChild(neu("span", a.name + (a.inhalt ? " (" + a.info.replace(" ", "\u00a0") + ")" : ""), "k-name"));
+      /* Nach dem Ändern wird die Liste neu gebaut, der Fokus bleibt auf demselben Knopf */
+      [["−", "weniger", weniger, "minus"], ["+", "mehr", mehr, "plus"]].forEach(function (x) {
+        var k = runder(x[0], a.name + ": " + x[1], function () {
+          x[2](a);
+          var neuer = document.querySelector('#korb-liste [data-knopf="' + a.id + x[3] + '"]');
+          (neuer || $("korb-titel")).focus();
+        });
+        k.dataset.knopf = a.id + x[3];
+        z.appendChild(k);
+        if (x[3] === "minus") z.appendChild(zahl);
+      });
+      li.appendChild(z);
       li.appendChild(neu("b", euro(summe(a, korb[a.id]))));
       li.appendChild(runder("×", a.name + " entfernen", function () { aendern(a, 0); $("korb-titel").focus(); }));
     });
