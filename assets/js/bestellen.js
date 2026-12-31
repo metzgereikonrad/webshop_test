@@ -45,9 +45,10 @@
       .formatToParts(new Date(Date.now() + W.vorlaufStunden * 36e5)).forEach(function (x) { p[x.type] = x.value; });
     return { tag: p.year + "-" + p.month + "-" + p.day, zeit: p.hour * 60 + +p.minute };
   }
-  function uhrzeiten(tag) {
+  function uhrzeiten(tag) { return vergeben(tag) >= HOECHSTENS ? [] : zeiten(tag); }
+  function zeiten(tag) {
     var h = offen(new Date(tag + "T00:00:00Z")), f = frueh(), liste = [];
-    if (!h || tag < f.tag || vergeben(tag) >= HOECHSTENS) return liste;
+    if (!h || tag < f.tag) return liste;
     var min = function (s) { return s.slice(0, 2) * 60 + +s.slice(3); };
     for (var m = min(h[0]); m <= min(h[1]) - 30; m += 30)
       if (tag > f.tag || m >= f.zeit) liste.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2));
@@ -66,13 +67,19 @@
   /* Kalender: wählbar sind nur Tage, an denen geöffnet ist und die Vorlaufzeit reicht */
   var monat = null, WOCHEN = 10;
   function datum(tag) { return new Date(tag + "T00:00:00Z"); }
-  function frei(tag) { return tag <= iso(plus(datum(frueh().tag), WOCHEN * 7)) && uhrzeiten(tag).length > 0; }
+  /* Letzter Tag, für den vorbestellt werden kann: der dritte mögliche Öffnungstag (Anzahl steht in waren.js) */
+  function letzter() {
+    var d = datum(frueh().tag), n = 0, tag = "";
+    for (var i = 0; i <= WOCHEN * 7 && n < W.tageImVoraus; i++, d = plus(d, 1)) if (zeiten(iso(d)).length) { tag = iso(d); n++; }
+    return tag;
+  }
+  function frei(tag) { return tag <= letzter() && uhrzeiten(tag).length > 0; }
   function ersterFreier(ab, bis) {
     for (var d = datum(ab); iso(d) <= bis; d = plus(d, 1)) if (frei(iso(d))) return iso(d);
     return "";
   }
   function kalenderZeichnen() {
-    var y = monat.getUTCFullYear(), m = monat.getUTCMonth(), start = plus(monat, -((monat.getUTCDay() + 6) % 7)), koerper = $("kal-tage"), ende = datum(iso(plus(datum(frueh().tag), WOCHEN * 7)));
+    var y = monat.getUTCFullYear(), m = monat.getUTCMonth(), start = plus(monat, -((monat.getUTCDay() + 6) % 7)), koerper = $("kal-tage"), ende = datum(letzter() || frueh().tag);
     $("kal-monat").textContent = new Intl.DateTimeFormat("de-DE", { timeZone: "UTC", month: "long", year: "numeric" }).format(monat);
     $("kal-zurueck").disabled = iso(monat).slice(0, 7) <= frueh().tag.slice(0, 7);
     $("kal-vor").disabled = iso(monat).slice(0, 7) >= iso(ende).slice(0, 7);
@@ -96,7 +103,7 @@
     $("kalender").hidden = !auf;
     $("tag-knopf").setAttribute("aria-expanded", String(auf));
     if (!auf) return;
-    var ziel = $("tag").value || ersterFreier(frueh().tag, iso(plus(datum(frueh().tag), WOCHEN * 7)));
+    var ziel = $("tag").value || ersterFreier(frueh().tag, letzter());
     monat = datum((ziel || frueh().tag).slice(0, 7) + "-01");
     kalenderZeichnen();
     tagFokus(ziel);
@@ -357,14 +364,15 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!W || !$("ware")) return;
     /* Seite und Skript müssen vom selben Stand sein, sonst lieber ein Hinweis als eine kaputte Liste */
-    if (["schritt", "stand", "leiste", "sprung", "naechster"].some(function (id) { return !$(id); })) {
+    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis"].some(function (id) { return !$(id); })) {
       $("ware").appendChild(neu("p", "Diese Seite wurde gerade aktualisiert. Bitte laden Sie sie neu, am Computer mit Strg und F5."));
       return;
     }
     wareBauen();
     tagWaehlen("");
     $("test").hidden = !W.test;
-    var erster = ersterFreier(frueh().tag, iso(plus(datum(frueh().tag), WOCHEN * 7)));
+    $("tage-hinweis").textContent = W.tageImVoraus > 1 ? "Vorbestellen können Sie immer für unsere nächsten " + W.tageImVoraus + " Öffnungstage." : "Vorbestellen können Sie immer für unseren nächsten Öffnungstag.";
+    var erster = ersterFreier(frueh().tag, letzter());
     if (erster) {
       $("naechster-text").textContent = langesDatum(erster) + ", ab " + uhrzeiten(erster)[0] + "\u00a0Uhr";
       $("naechster").hidden = false;

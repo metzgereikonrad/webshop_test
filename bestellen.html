@@ -18,8 +18,8 @@
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
-  <script src="assets/js/waren.js?v=4"></script>
-  <script src="assets/js/bestellen.js?v=18"></script>
+  <script src="assets/js/waren.js?v=5"></script>
+  <script src="assets/js/bestellen.js?v=19"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -100,13 +100,14 @@
         <form id="bestellen" novalidate>
           <h3>Wann möchten Sie abholen?</h3>
           <p class="ort">Metzgerei Konrad, Rimparer Str. 4, 97261 Güntersleben</p>
+          <p class="klein" id="tage-hinweis"></p>
           <span class="feldname" id="tag-name">Tag</span>
           <input type="hidden" id="tag">
           <button class="tag-knopf" id="tag-knopf" type="button" aria-expanded="false" aria-controls="kalender" aria-describedby="tag-name tag-fehler">Tag im Kalender wählen</button><span class="fehler-text" id="tag-fehler" role="alert"></span>
           <div class="kalender" id="kalender" role="group" aria-label="Kalender" hidden>
             <div class="kal-kopf"><button id="kal-zurueck" type="button" aria-label="Voriger Monat">‹</button><b id="kal-monat" aria-live="polite"></b><button id="kal-vor" type="button" aria-label="Nächster Monat">›</button></div>
             <table><thead><tr><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th><th>Fr</th><th>Sa</th><th>So</th></tr></thead><tbody id="kal-tage"></tbody></table>
-            <p class="klein">Durchgestrichene Tage sind nicht möglich, zum Beispiel weil wir geschlossen haben oder der Tag schon voll ist.</p>
+            <p class="klein">Durchgestrichene Tage sind nicht möglich.</p>
           </div>
           <label for="zeit">Uhrzeit</label>
           <select id="zeit" aria-describedby="zeit-fehler"></select><span class="fehler-text" id="zeit-fehler" role="alert"></span>

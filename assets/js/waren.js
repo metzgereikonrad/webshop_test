@@ -6,6 +6,7 @@
 window.WAREN = {
   test: true,
   vorlaufStunden: 24,
+  tageImVoraus: 3,        // so viele Öffnungstage sind im Kalender wählbar, Ruhetage und Urlaub zählen nicht mit
   gruppen: [
     { name: "Fleisch", ware: [
       { name: "Hackfleisch gemischt", info: "Rind und Schwein", preis: 11.90, je: "kg", start: 500, schritt: 250 },
