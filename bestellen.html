@@ -12,14 +12,14 @@
   <meta name="description" content="Ware der Metzgerei Konrad vorbestellen und in Güntersleben abholen.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="stylesheet" href="assets/css/stil.css?v=30">
-  <link rel="stylesheet" href="assets/css/bestellen.css?v=12">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=14">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
   <script src="assets/js/waren.js?v=4"></script>
-  <script src="assets/js/bestellen.js?v=12"></script>
+  <script src="assets/js/bestellen.js?v=13"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -97,17 +97,11 @@
             <input id="vorname" type="text" autocomplete="given-name" maxlength="60" aria-describedby="vorname-fehler"><span class="fehler-text" id="vorname-fehler" role="alert"></span></div>
           <div><label for="nachname">Nachname</label>
             <input id="nachname" type="text" autocomplete="family-name" maxlength="60" aria-describedby="nachname-fehler"><span class="fehler-text" id="nachname-fehler" role="alert"></span></div></div>
-          <div><label for="strasse">Straße und Hausnummer</label>
-            <input id="strasse" type="text" autocomplete="street-address" maxlength="100" aria-describedby="strasse-fehler"><span class="fehler-text" id="strasse-fehler" role="alert"></span></div>
-          <div class="paar schmal"><div><label for="plz">PLZ</label>
-            <input id="plz" type="text" autocomplete="postal-code" maxlength="5" inputmode="numeric" aria-describedby="plz-fehler"><span class="fehler-text" id="plz-fehler" role="alert"></span></div>
-          <div><label for="ort">Ort</label>
-            <input id="ort" type="text" autocomplete="address-level2" maxlength="80" aria-describedby="ort-fehler"><span class="fehler-text" id="ort-fehler" role="alert"></span></div></div>
-          <p class="klein abstand">Telefon oder E-Mail, gern auch beides:</p>
-          <div><label for="telefon">Telefon</label>
-            <input id="telefon" type="tel" autocomplete="tel" maxlength="30" aria-describedby="telefon-fehler"><span class="fehler-text" id="telefon-fehler" role="alert"></span></div>
           <div><label for="email">E-Mail</label>
-            <input id="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-fehler"><span class="fehler-text" id="email-fehler" role="alert"></span></div>
+            <input id="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-hilfe email-fehler"><span class="fehler-text" id="email-fehler" role="alert"></span>
+            <p class="klein" id="email-hilfe">Dorthin schicken wir einen Link, mit dem Sie Ihre Vorbestellung bestätigen.</p></div>
+          <div><label for="telefon">Telefon für Rückfragen (freiwillig)</label>
+            <input id="telefon" type="tel" autocomplete="tel" maxlength="30" aria-describedby="telefon-fehler"><span class="fehler-text" id="telefon-fehler" role="alert"></span></div>
           <label for="bemerkung">Bemerkung (freiwillig)</label>
           <textarea id="bemerkung" rows="2" maxlength="300" placeholder="Zum Beispiel: dünn geschnitten"></textarea>
           <div class="zahlarten">
@@ -123,6 +117,22 @@
           <button class="knopf" type="submit">Vorbestellung absenden</button>
           <p class="klein">Bitte mindestens 24 Stunden vorher bestellen. Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
         </form>
+      </div>
+      <div class="danach" id="schritt" hidden>
+        <h3 id="schritt-titel" tabindex="-1">Bitte noch bestätigen</h3>
+        <p>Wir haben eine E-Mail an <strong id="schritt-mail"></strong> geschickt. <strong>Erst mit dem Klick auf den Link darin ist Ihre Vorbestellung bei uns eingegangen.</strong></p>
+        <p class="klein">Keine E-Mail da? Schauen Sie bitte auch im Spam-Ordner nach.</p>
+        <p class="klein abstand">Test: Es wird nichts verschickt. So sähe die E-Mail aus:</p>
+        <div class="mail">
+          <p class="mail-kopf"><b>Bitte bestätigen Sie Ihre Vorbestellung</b><br><span>Von: Metzgerei Konrad, info@metzgerei-konrad-gue.de</span></p>
+          <img class="mail-logo" src="assets/images/logo-schriftzug.webp?v=2" alt="Metzgerei Konrad, Inh. Oliver Junghardt" width="840" height="193">
+          <p id="mail-text"></p>
+          <ul id="mail-ware"></ul>
+          <button class="knopf" type="button" id="bestaetigen">Vorbestellung bestätigen</button>
+          <p class="klein">Sie haben nichts bestellt? Dann löschen Sie diese E-Mail einfach.</p>
+          <p class="mail-fuss">Metzgerei Konrad, Inh. Oliver Junghardt<br>Rimparer Str. 4, 97261 Güntersleben<br>09365 / 2069251</p>
+        </div>
+        <button class="knopf zweit" type="button" id="zurueck">Angaben ändern</button>
       </div>
       <div class="danach" id="danke" hidden>
         <h3 id="danke-titel" tabindex="-1">Danke für Ihre Vorbestellung</h3>
