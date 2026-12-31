@@ -1,22 +1,43 @@
 /* Bestellseite mit Warenkorb */
 .test-hinweis{background:var(--senf);color:#2b2520;padding-block:.8rem;font-weight:650}
-.laden{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,25rem);gap:clamp(2rem,4vw,4rem);align-items:start}
 .gruppe+.gruppe{margin-top:2.8rem}
-.ware{list-style:none;margin:1rem 0 0;padding:0;border-top:2px solid var(--schuerze)}
-.ware li{display:grid;grid-template-columns:minmax(0,1fr) 9rem 11rem;gap:.4rem 1.2rem;align-items:center;padding:.95rem 0;border-bottom:1px solid var(--linie)}
+.ware{list-style:none;margin:1rem 0 0;padding:0;border-top:2px solid var(--schuerze);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(2rem,5vw,5rem)}
+.ware li{display:grid;grid-template-columns:minmax(0,1fr) 8.2rem 10.5rem;gap:.4rem 1rem;align-items:center;padding:.95rem 0;border-bottom:1px solid var(--linie)}
 .ware h3{font-size:1.2rem}
 .ware span{display:block;font-size:1rem;color:var(--leise)}
 .kostet{text-align:right;line-height:1.35}
 .waehlen{display:flex;justify-content:flex-end}
 .waehlen .knopf{padding:.6rem 1.1rem;min-height:2.9rem;font-size:1.05rem}
-.zaehler{display:flex;align-items:center;justify-content:space-between;width:11rem;border:2px solid var(--schuerze);border-radius:3px;background:var(--hell)}
+.zaehler{display:flex;align-items:center;justify-content:space-between;width:10.5rem;max-width:100%;border:2px solid var(--schuerze);border-radius:3px;background:var(--hell)}
 .zaehler output{font-weight:650;white-space:nowrap}
 .rund{width:2.75rem;height:2.65rem;padding:0;border:0;background:transparent;color:var(--schuerze);font:700 1.5rem/1 var(--lauf);cursor:pointer}
 .rund:hover{background:var(--sand)}
-.korb{position:sticky;top:9.5rem;max-height:calc(100vh - 11rem);overflow-y:auto;background:var(--hell);border:1px solid var(--linie);border-top:6px solid var(--schuerze);padding:1.4rem 1.5rem 1.6rem}
+/* Symbol in der Kopfzeile */
+.korb-knopf{position:relative;display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:0;background:transparent;color:var(--schuerze);cursor:pointer}
+.korb-knopf:hover{background:var(--sand);border-radius:3px}
+.korb-zahl{position:absolute;top:-.15rem;right:-.25rem;min-width:1.5rem;padding:0 .35rem;border-radius:.75rem;background:var(--schuerze);color:#fff;font:700 1rem/1.5rem var(--lauf);text-align:center}
+.korb-zahl.neu{animation:zahl .3s ease-out}
+@keyframes zahl{50%{transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.korb-zahl.neu{animation:none}}
+/* Platz für Logo, Symbol und Menü in einer Zeile */
+@media (max-width:30rem){
+  .kopf>.innen{gap:.5rem}
+  .kopf .marke img{height:clamp(31px,11vw,44px)}
+  .korb-knopf{width:2.75rem}
+  .js .menue-knopf{padding:.75rem .7rem}
+}
+@media (max-width:22rem){.kopf>.innen{gap:.4rem}.kopf .marke img{height:30px}.waehlen .zaehler{width:9.4rem}}
+/* Fenster von rechts mit Korb und Angaben */
+.korb{position:fixed;inset:0 0 0 auto;width:min(30rem,100%);max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--hell);color:var(--text);overflow-y:auto;overscroll-behavior:contain}
+.korb::backdrop{background:rgba(43,37,32,.55)}
+html:has(.korb[open]){overflow:hidden}
+.korb-kopf{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem .8rem 1.5rem;background:var(--hell);border-bottom:3px solid var(--schuerze)}
+.korb-kopf .rund{font-size:2.1rem}
+.korb-innen{padding:1.1rem 1.5rem 2rem}
+.korb .weiter{width:100%;margin-top:1.2rem;text-align:center}
 .korb h2{font-size:1.6rem;color:var(--schuerze)}
 .korb h2:focus,.korb h3:focus{outline:0}
-.korb>p{margin-top:.6rem}
+#korb-leer{font-size:1.15rem}
 #korb-liste{list-style:none;margin:.9rem 0 0;padding:0}
 #korb-liste li{display:grid;grid-template-columns:minmax(0,1fr) auto 2.75rem;gap:.6rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--linie);line-height:1.3}
 #korb-liste small{display:block;font-size:1rem;color:var(--leise)}
@@ -31,7 +52,7 @@
 .korb [aria-invalid=true]{border-color:#b3261e}
 .fehler-text{display:block;color:#9a1b14;font-weight:600}
 .korb form .knopf{width:100%;margin-top:1.4rem;text-align:center}
-.danach{scroll-margin-top:1rem;margin-top:1.4rem;padding-top:1.2rem;border-top:2px solid var(--schuerze)}
+.danach{scroll-margin-top:5.5rem}
 .danach p{margin-top:.5rem}
 .danach .knopf{width:100%;margin-top:.8rem;text-align:center}
 .danach h3{font-size:1.35rem}
@@ -68,19 +89,11 @@
 .kalender td button:disabled{background:transparent;color:#75695c;font-weight:400;cursor:default;text-decoration:line-through}
 .paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem}
 .paar.schmal{grid-template-columns:6.5rem minmax(0,1fr)}
-.leiste{display:none}
-@media (max-width:64rem){
-  .laden{grid-template-columns:minmax(0,1fr)}
-  .korb{position:static;max-height:none}
-  .leiste:not([hidden]){position:fixed;inset:auto 0 0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem var(--rand);background:var(--schuerze);color:#fff;font-weight:650}
-  .leiste a{padding:.55rem 1rem;background:#fff;color:var(--schuerze);border-radius:3px;text-decoration:none;white-space:nowrap}
-  .am-korb .leiste:not([hidden]){display:none}
-  .mit-leiste:not(.am-korb) .keks{bottom:5.2rem}
-  .mit-leiste .nach-oben,.am-korb .nach-oben{display:none}
-}
+@media (max-width:64rem){.ware{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:40rem){
   .ware li{grid-template-columns:minmax(0,1fr) auto}
   .was{grid-column:1/-1}
   .kostet{text-align:left}
-  .korb{margin-inline:calc(var(--rand)*-.5);padding-inline:calc(var(--rand)*.5)}
+  .korb-kopf{padding-left:var(--rand)}
+  .korb-innen{padding-inline:var(--rand)}
 }

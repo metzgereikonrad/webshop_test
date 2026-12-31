@@ -348,3 +348,8 @@ a[href^="tel:"]{white-space:nowrap}
 #jobs-neu{margin-bottom:.6rem}
 .job-form .knoepfe{margin-top:1.4rem}
 .job-form .knoepfe .knopf{margin-top:0}
+
+/* Knopf „Bestellen“ im Menü */
+.menue a.bestell{padding:.55rem 1.1rem;border:2px solid var(--schuerze);border-radius:3px;background:var(--schuerze);color:#fff}
+.menue a.bestell:hover,.menue a.bestell[aria-current]{background:var(--schuerze-dunkel);border-color:var(--schuerze-dunkel);color:#fff}
+.js .menue.offen a.bestell{margin-block:.8rem;padding:.7rem 1.1rem;border:2px solid var(--schuerze);text-align:center}
