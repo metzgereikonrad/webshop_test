@@ -66,6 +66,14 @@ html:has(.korb[open]){overflow:hidden}
 .danach p{margin-top:.5rem}
 .danach .knopf{width:100%;margin-top:.8rem;text-align:center}
 .danach h3{font-size:1.35rem}
+.mail{margin-top:.6rem;padding:1rem 1.2rem 1.2rem;background:#fff;border:1px solid var(--linie);border-radius:4px}
+.mail-kopf{padding-bottom:.6rem;border-bottom:1px solid var(--linie)}
+.danach .mail-kopf{margin-top:0;overflow-wrap:anywhere}
+.mail-kopf span{font-size:1rem;color:var(--leise)}
+.mail-logo{display:block;width:min(100%,17rem);height:auto;margin:1.2rem 0 1rem}
+.mail-fuss{padding-top:.8rem;border-top:1px solid var(--linie);font-size:1rem;line-height:1.45;color:var(--leise)}
+.danach .mail-fuss{margin-top:1rem}
+.mail ul{margin:.4rem 0 0;padding-left:1.3rem}
 /* Etikett, 80 mm breite Rolle, nur schwarz auf weiß */
 .etikett{width:min(100%,19.5rem);margin:.8rem auto 0;padding:.9rem .95rem 1rem;background:#fff;color:#000;border:1px solid #999;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.18);line-height:1.3;overflow-wrap:anywhere}
 .e-oben{display:flex;justify-content:space-between;align-items:stretch;gap:.6rem}
@@ -98,7 +106,6 @@ html:has(.korb[open]){overflow:hidden}
 .kalender td button[aria-pressed=true]{background:var(--schuerze);color:#fff}
 .kalender td button:disabled{background:transparent;color:#75695c;font-weight:400;cursor:default;text-decoration:line-through}
 .paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 .8rem}
-.paar.schmal{grid-template-columns:6.5rem minmax(0,1fr)}
 @media (max-width:64rem){.ware{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:40rem){
   .zahlarten ul{grid-template-columns:minmax(0,1fr)}
