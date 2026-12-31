@@ -47,7 +47,7 @@
   }
   function uhrzeiten(tag) {
     var h = offen(new Date(tag + "T00:00:00Z")), f = frueh(), liste = [];
-    if (!h || tag < f.tag) return liste;
+    if (!h || tag < f.tag || vergeben(tag) >= HOECHSTENS) return liste;
     var min = function (s) { return s.slice(0, 2) * 60 + +s.slice(3); };
     for (var m = min(h[0]); m <= min(h[1]) - 30; m += 30)
       if (tag > f.tag || m >= f.zeit) liste.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2));
@@ -260,15 +260,19 @@
     return !falsch;
   }
   /* Abholnummer: Datum des Abholtags (JJMMTT) und dahinter die laufende Zahl für diesen Tag.
-     Es wird nur weitergezählt, nie zurück, auch nicht nach einer Stornierung.
+     Von 001 bis 999, danach ist der Tag voll. Es wird nur weitergezählt, nie zurück, auch nicht nach einer Stornierung.
      TEST: Der Zählerstand liegt nur in diesem Browser. Im echten Betrieb zählt allein der Server,
      sonst könnten zwei Kunden gleichzeitig dieselbe Nummer bekommen. */
-  var zaehlerstand = {};
-  function neueNummer(tag) {
+  var zaehlerstand = {}, HOECHSTENS = 999;
+  function vergeben(tag) {
     try { zaehlerstand = JSON.parse(localStorage.getItem("test-abholnummern")) || zaehlerstand; } catch (e) { /* Speicher gesperrt */ }
-    zaehlerstand[tag] = (zaehlerstand[tag] || 0) + 1;
+    return zaehlerstand[tag] || 0;
+  }
+  function neueNummer(tag) {
+    var n = vergeben(tag) + 1;   // liest zuerst den gespeicherten Stand
+    zaehlerstand[tag] = n;
     try { localStorage.setItem("test-abholnummern", JSON.stringify(zaehlerstand)); } catch (e) { /* Speicher gesperrt */ }
-    return { datum: tag.slice(2).replace(/-/g, ""), zahl: String(zaehlerstand[tag]) };
+    return { datum: tag.slice(2).replace(/-/g, ""), zahl: ("00" + n).slice(-3) };
   }
   function nummerZeigen(wo, nr) {
     wo.textContent = "";
@@ -331,6 +335,7 @@
   }
   /* Erst nach der Bestätigung geht die Bestellung an den Laden und den Drucker */
   function bestaetigt() {
+    if (!frei(wert("tag"))) { zurueck(); pruefen(); return; }   // Tag ist inzwischen voll oder vorbei
     var nr = neueNummer(wert("tag"));
     etikett(nr);
     $("danke-text").textContent = "Ihre Vorbestellung ist bestätigt. Abholung: " + abholung() + ". Nennen Sie im Laden einfach Ihre Abholnummer. Dort berechnen wir den Endpreis und Sie bezahlen.";
