@@ -23,7 +23,7 @@
   <script src="assets/js/instagram.js?v=21" defer></script>
   <script src="assets/js/qrcode.js" defer></script>
   <script src="assets/js/stellenpdf.js?v=26" defer></script>
-  <script src="assets/js/hochladen.js?v=27" defer></script>
+  <script src="assets/js/hochladen.js?v=28" defer></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -136,6 +136,9 @@
               <label for="waren-tage">Öffnungstage im Voraus <input id="waren-tage" type="number" min="1" max="30" step="1" inputmode="numeric"></label>
               <label for="waren-vorlauf">Vorlauf in Stunden <input id="waren-vorlauf" type="number" min="0" max="168" step="1" inputmode="numeric"></label>
             </div>
+            <label for="waren-telefon">Telefonnummer ist Pflicht ab (Euro)</label>
+            <input id="waren-telefon" type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="zum Beispiel 50" aria-describedby="waren-telefon-hilfe">
+            <p class="klein" id="waren-telefon-hilfe">Gilt für die ungefähre Summe im Warenkorb. Leer lassen, wenn die Nummer immer freiwillig sein soll.</p>
             <p class="klein">Vor Feiertagen können Sie mehr Tage im Voraus erlauben. Ruhetage und Urlaub zählen nicht mit.</p>
           </fieldset>
           <p class="klein">Änderungen gelten erst nach dem Speichern.</p>

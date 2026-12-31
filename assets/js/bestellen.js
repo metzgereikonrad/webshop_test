@@ -200,6 +200,7 @@
   }
   function gewaehlt() { return alle.filter(function (a) { return korb[a.id]; }); }
   function gesamt() { return gewaehlt().reduce(function (s, a) { return s + summe(a, korb[a.id]); }, 0); }
+  function telefonPflicht() { return W.telefonAb > 0 && gesamt() >= W.telefonAb; }
   function stand(n) {
     $("stand").hidden = !n;
     [].forEach.call($("stand").children, function (li, i) {
@@ -241,6 +242,11 @@
     $("korb-leer").hidden = liste.length > 0;
     $("korb-voll").hidden = !liste.length;
     $("summe").textContent = euro(gesamt());
+    var pflicht = telefonPflicht();
+    $("telefon-frei").hidden = $("telefon-hilfe").hidden = true;
+    $(pflicht ? "telefon-hilfe" : "telefon-frei").hidden = false;
+    $("telefon-hilfe").textContent = pflicht ? "Ab " + euro(W.telefonAb).replace(",00", "") + " brauchen wir Ihre Telefonnummer, damit wir Rückfragen zu Ihrer Reservierung klären können." : "";
+    if (pflicht) $("telefon").setAttribute("aria-required", "true"); else { $("telefon").removeAttribute("aria-required"); if (!wert("telefon")) fehler("telefon", ""); }
     /* Leiste am unteren Rand und Stand im Fenster */
     $("leiste").hidden = !liste.length;
     $("leiste-zahl").textContent = liste.length + " Artikel";
@@ -267,10 +273,10 @@
     if (wert("tag") && !frei(wert("tag"))) tagWaehlen(""); else if (wert("tag") && uhrzeiten(wert("tag")).indexOf(wert("zeit")) < 0) zeitFuellen();   // Seite war lange offen
     fehler("tag", wert("tag") ? "" : "Bitte wählen Sie einen Abholtag.");
     FELDER.forEach(function (x) { fehler(x[0], wert(x[0]) ? "" : x[1]); });
-    /* E-Mail ist Pflicht, weil darüber bestätigt wird. Telefon ist freiwillig, muss aber stimmen. */
+    /* E-Mail ist Pflicht, weil darüber bestätigt wird. Telefon ist erst ab dem Betrag in den Einstellungen Pflicht. */
     var tel = wert("telefon"), mail = wert("email");
     fehler("email", !mail ? "Bitte geben Sie Ihre E-Mail-Adresse ein." : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? "Bitte prüfen Sie die E-Mail-Adresse." : "");
-    fehler("telefon", tel && tel.replace(/\D/g, "").length < 5 ? "Bitte prüfen Sie die Telefonnummer." : "");
+    fehler("telefon", !tel && telefonPflicht() ? "Bitte geben Sie Ihre Telefonnummer ein." : tel && tel.replace(/\D/g, "").length < 5 ? "Bitte prüfen Sie die Telefonnummer." : "");
     var falsch = document.querySelector("#bestellen [aria-invalid=true]");
     if (falsch) falsch.focus();
     return !falsch;
@@ -371,7 +377,7 @@
         zeigen("schritt");
       })
       .catch(function () { sendeFehler("Der Bestellserver ist gerade nicht erreichbar. Bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: 09365 / 2069251"); })
-      .then(function () { knopf.disabled = false; knopf.textContent = "Unverbindlich reservieren"; });
+      .then(function () { knopf.disabled = false; knopf.textContent = "Jetzt reservieren"; });
   }
   /* Welche Tage sind voll, nimmt der Laden gerade Reservierungen an? */
   function serverFragen() {
@@ -419,7 +425,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!W || !$("ware")) return;
     /* Seite und Skript müssen vom selben Stand sein, sonst lieber ein Hinweis als eine kaputte Liste */
-    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis", "mail-probe", "senden-fehler", "vorlauf"].some(function (id) { return !$(id); })) {
+    if (["schritt", "stand", "leiste", "sprung", "naechster", "tage-hinweis", "mail-probe", "senden-fehler", "vorlauf", "telefon-hilfe"].some(function (id) { return !$(id); })) {
       $("ware").appendChild(neu("p", "Diese Seite wurde gerade aktualisiert. Bitte laden Sie sie neu, am Computer mit Strg und F5."));
       return;
     }

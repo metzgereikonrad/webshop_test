@@ -19,7 +19,7 @@
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
   <script src="assets/js/waren.js"></script>
-  <script src="assets/js/bestellen.js?v=24"></script>
+  <script src="assets/js/bestellen.js?v=25"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -119,8 +119,9 @@
           <div><label for="email">E-Mail</label>
             <input id="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-hilfe email-fehler"><span class="fehler-text" id="email-fehler" role="alert"></span>
             <p class="klein" id="email-hilfe">Dorthin schicken wir einen Link, mit dem Sie Ihre Reservierung bestätigen.</p></div>
-          <div><label for="telefon">Telefon für Rückfragen (freiwillig)</label>
-            <input id="telefon" type="tel" autocomplete="tel" maxlength="30" aria-describedby="telefon-fehler"><span class="fehler-text" id="telefon-fehler" role="alert"></span></div>
+          <div><label for="telefon">Telefon für Rückfragen <span id="telefon-frei">(freiwillig)</span></label>
+            <input id="telefon" type="tel" autocomplete="tel" maxlength="30" aria-describedby="telefon-hilfe telefon-fehler"><span class="fehler-text" id="telefon-fehler" role="alert"></span>
+            <p class="klein" id="telefon-hilfe" hidden></p></div>
           <label for="bemerkung">Bemerkung (freiwillig)</label>
           <textarea id="bemerkung" rows="2" maxlength="300" placeholder="Zum Beispiel: dünn geschnitten"></textarea>
           <div class="zahlarten">
@@ -135,8 +136,9 @@
           </div>
           <div class="falle" aria-hidden="true"><label for="firma">Dieses Feld bitte leer lassen</label><input id="firma" type="text" tabindex="-1" autocomplete="off"></div>
           <span class="fehler-text" id="senden-fehler" role="alert"></span>
-          <button class="knopf" type="submit" id="senden">Unverbindlich reservieren</button>
+          <button class="knopf" type="submit" id="senden">Jetzt reservieren</button>
           <p class="klein">Ihre Reservierung ist unverbindlich. Der Kauf kommt erst bei der Abholung im Geschäft zustande.</p>
+          <p class="klein">Wir richten Ihre Ware frisch her. Bitte sagen Sie kurz ab, falls Sie nicht kommen können.</p>
           <p class="klein"><span id="vorlauf">Bitte mindestens 24 Stunden vorher reservieren.</span> Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
         </form>
       </div>
@@ -160,7 +162,7 @@
             <li>Kreditkarte (Visa, Mastercard, American Express)</li>
             <li>Mit dem Handy (Google Pay, Apple Pay)</li>
           </ul>
-          <button class="knopf" type="button" id="bestaetigen">Unverbindliche Reservierung bestätigen</button>
+          <button class="knopf" type="button" id="bestaetigen">Reservierung bestätigen</button>
           <p class="klein">Der Link gilt 30 Minuten.</p>
           <p class="klein">Sie haben nichts reserviert? Dann löschen Sie diese E-Mail einfach.</p>
           <p class="mail-fuss">Metzgerei Konrad, Inh. Oliver Junghardt<br>Rimparer Str. 4, 97261 Güntersleben<br>09365 / 2069251</p>

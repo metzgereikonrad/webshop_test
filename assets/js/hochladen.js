@@ -672,7 +672,8 @@
     W.gruppen.forEach(gruppeHinzu);
     $("waren-tage").value = W.tageImVoraus;
     $("waren-vorlauf").value = W.vorlaufStunden;
-    ["waren-tage", "waren-vorlauf"].forEach(function (id) { $(id).addEventListener("input", function () { melde("", "", "waren-meldung"); }); });
+    $("waren-telefon").value = W.telefonAb > 0 ? zahlText(W.telefonAb).replace(",00", "") : "";
+    ["waren-tage", "waren-vorlauf", "waren-telefon"].forEach(function (id) { $(id).addEventListener("input", function () { melde("", "", "waren-meldung"); }); });
     $("gruppe-neu").addEventListener("click", function () { gruppeHinzu({ name: "", ware: [] }).name.focus(); melde("", "", "waren-meldung"); });
   }
   /* Liest die Eingaben. Beim ersten Fehler: Meldung, Artikel aufklappen, Feld anspringen */
@@ -683,6 +684,9 @@
     function ganz(d, f, von, bis, t) { var v = f.value.trim(); if (!/^\d+$/.test(v) || +v < von || +v > bis) halt(d, f, t + ": Bitte eine ganze Zahl von " + von + " bis " + bis + " eintragen."); return +v; }
     W.vorlaufStunden = ganz({}, $("waren-vorlauf"), 0, 168, "Vorlauf in Stunden");
     W.tageImVoraus = ganz({}, $("waren-tage"), 1, 30, "Öffnungstage im Voraus");
+    var tel = $("waren-telefon").value.replace(/€|\s/g, "");
+    if (tel && !/^\d{1,5}([.,]\d{1,2})?$/.test(tel)) halt({}, $("waren-telefon"), "Telefonnummer Pflicht ab: Bitte einen Betrag wie 50 eintragen oder das Feld leer lassen.");
+    W.telefonAb = tel ? +tel.replace(",", ".") : 0;
     W.gruppen = kinder($("waren-liste")).map(function (g) {
       var gn = knapp(g.name);
       if (!gn) halt(g, g.name, "Bitte geben Sie der Warengruppe einen Namen oder löschen Sie die Gruppe.");
@@ -719,7 +723,7 @@
     holen(z.repo, z.schluessel, WAREN_ZIEL).then(function (alt) {
       try { alt = jsLesen(alt, "WAREN"); } catch (e) { throw new Fehler("Die gespeicherte Artikelliste ließ sich nicht lesen. Es wurde nichts geändert."); }
       /* Testbetrieb und Serveradresse bleiben, wie sie sind */
-      var ganz = { test: !!alt.test, server: alt.server || "", vorlaufStunden: W.vorlaufStunden, tageImVoraus: W.tageImVoraus, gruppen: W.gruppen };
+      var ganz = { test: !!alt.test, server: alt.server || "", vorlaufStunden: W.vorlaufStunden, tageImVoraus: W.tageImVoraus, telefonAb: W.telefonAb, gruppen: W.gruppen };
       daten = JSON.stringify(ganz);
       if (JSON.stringify(alt) !== warenStand && JSON.stringify(alt) !== daten) throw new Fehler("Die Artikel wurden inzwischen geändert, und diese Seite zeigt noch den alten Stand. Es wurde nichts gespeichert. Laden Sie die Seite in etwa zehn Minuten neu.");
       return schreiben(z.repo, z.schluessel, WAREN_ZIEL, text(WAREN_KOPF + JSON.stringify(ganz, null, 2) + ";\n"), "Artikel und Preise geändert", "Die Artikel sind schon genau so gespeichert. Es wurde nichts geändert.");
