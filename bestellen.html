@@ -12,14 +12,14 @@
   <meta name="description" content="Ware der Metzgerei Konrad vorbestellen und in Güntersleben abholen.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="stylesheet" href="assets/css/stil.css?v=30">
-  <link rel="stylesheet" href="assets/css/bestellen.css?v=9">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=12">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
   <script src="assets/js/waren.js?v=4"></script>
-  <script src="assets/js/bestellen.js?v=8"></script>
+  <script src="assets/js/bestellen.js?v=12"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -110,8 +110,18 @@
             <input id="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-fehler"><span class="fehler-text" id="email-fehler" role="alert"></span></div>
           <label for="bemerkung">Bemerkung (freiwillig)</label>
           <textarea id="bemerkung" rows="2" maxlength="300" placeholder="Zum Beispiel: dünn geschnitten"></textarea>
+          <div class="zahlarten">
+            <h3>Zahlung im Geschäft</h3>
+            <p>Sie bezahlen bei der Abholung. Möglich sind:</p>
+            <ul>
+              <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1"/><circle cx="12" cy="12" r="2.8"/><path d="M5.5 9.5v5M18.5 9.5v5"/></svg><span>Barzahlung</span></li>
+              <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9.5h20M6 15h4"/></svg><span>EC-Karte</span></li>
+              <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 9.5h20M6 15h4"/></svg><span>Kreditkarte <small>Visa, Mastercard, American Express</small></span></li>
+              <li><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="11" height="20" rx="2"/><path d="M8.5 18.5h2M18 8.5a5 5 0 0 1 0 7M20.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>Mit dem Handy <small>Google Pay, Apple Pay</small></span></li>
+            </ul>
+          </div>
           <button class="knopf" type="submit">Vorbestellung absenden</button>
-          <p class="klein">Mindestens 24 Stunden vorher. Bezahlt wird bei der Abholung, bar oder mit EC-Karte. Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
+          <p class="klein">Bitte mindestens 24 Stunden vorher bestellen. Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
         </form>
       </div>
       <div class="danach" id="danke" hidden>
