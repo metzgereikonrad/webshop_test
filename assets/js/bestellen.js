@@ -183,6 +183,8 @@
   function gesamt() { return gewaehlt().reduce(function (s, a) { return s + summe(a, korb[a.id]); }, 0); }
   function zeichnen() {
     if (gewaehlt().length) $("danke").hidden = true;
+    $("schritt").hidden = true;
+    $("weiter").hidden = false;
     alle.forEach(function (a) {
       var n = korb[a.id];
       a.rein.hidden = !!n;
@@ -229,19 +231,15 @@
     var feld = $(id === "tag" ? "tag-knopf" : id);
     if (text) feld.setAttribute("aria-invalid", "true"); else feld.removeAttribute("aria-invalid");
   }
-  var FELDER = [["zeit", "Bitte wählen Sie eine Uhrzeit."], ["vorname", "Bitte geben Sie Ihren Vornamen ein."], ["nachname", "Bitte geben Sie Ihren Nachnamen ein."],
-    ["strasse", "Bitte geben Sie Straße und Hausnummer ein."], ["plz", "Bitte geben Sie eine fünfstellige Postleitzahl ein."], ["ort", "Bitte geben Sie Ihren Ort ein."]];
+  var FELDER = [["zeit", "Bitte wählen Sie eine Uhrzeit."], ["vorname", "Bitte geben Sie Ihren Vornamen ein."], ["nachname", "Bitte geben Sie Ihren Nachnamen ein."]];
   function pruefen() {
     if (wert("tag") && !frei(wert("tag"))) tagWaehlen(""); else if (wert("tag") && uhrzeiten(wert("tag")).indexOf(wert("zeit")) < 0) zeitFuellen();   // Seite war lange offen
     fehler("tag", wert("tag") ? "" : "Bitte wählen Sie einen Abholtag.");
-    FELDER.forEach(function (x) {
-      var v = wert(x[0]);
-      fehler(x[0], !v || (x[0] === "plz" && !/^\d{5}$/.test(v)) || (x[0] === "strasse" && !/\d/.test(v)) ? x[1] : "");
-    });
-    /* Telefon oder E-Mail genügt, was eingetragen ist, muss aber stimmen */
+    FELDER.forEach(function (x) { fehler(x[0], wert(x[0]) ? "" : x[1]); });
+    /* E-Mail ist Pflicht, weil darüber bestätigt wird. Telefon ist freiwillig, muss aber stimmen. */
     var tel = wert("telefon"), mail = wert("email");
-    fehler("telefon", !tel && !mail ? "Bitte geben Sie Telefon oder E-Mail an." : tel && tel.replace(/\D/g, "").length < 5 ? "Bitte prüfen Sie die Telefonnummer." : "");
-    fehler("email", mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? "Bitte prüfen Sie die E-Mail-Adresse." : "");
+    fehler("email", !mail ? "Bitte geben Sie Ihre E-Mail-Adresse ein." : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) ? "Bitte prüfen Sie die E-Mail-Adresse." : "");
+    fehler("telefon", tel && tel.replace(/\D/g, "").length < 5 ? "Bitte prüfen Sie die Telefonnummer." : "");
     var falsch = document.querySelector("#bestellen [aria-invalid=true]");
     if (falsch) falsch.focus();
     return !falsch;
@@ -281,16 +279,32 @@
   function bestellen(e) {
     e.preventDefault();
     if (!pruefen()) return;
+    $("schritt-mail").textContent = wert("email");
+    $("mail-text").textContent = "Guten Tag " + wert("vorname") + " " + wert("nachname") + ", Sie möchten am " + abholung() + " abholen:";
+    $("mail-ware").textContent = "";
+    gewaehlt().forEach(function (a) { $("mail-ware").appendChild(neu("li", menge(a, korb[a.id]) + " " + a.name)); });
+    $("korb-voll").hidden = $("weiter").hidden = true;
+    zeigen("schritt");
+  }
+  function zeigen(id) {
+    $(id).hidden = false;
+    $(id + "-titel").focus({ preventScroll: true });
+    $("korb").scrollTop = 0;
+  }
+  function zurueck() {
+    zeichnen();
+    $("email").focus();
+  }
+  /* Erst nach der Bestätigung geht die Bestellung an den Laden und den Drucker */
+  function bestaetigt() {
     var nr = String(Math.floor(101 + Math.random() * 899));
     etikett(nr);
-    $("danke-text").textContent = "Abholung: " + abholung() + ". Den Endpreis berechnen wir bei der Abholung, bezahlt wird im Geschäft.";
+    $("danke-text").textContent = "Ihre Vorbestellung ist bestätigt. Abholung: " + abholung() + ". Den Endpreis berechnen wir bei der Abholung, bezahlt wird im Geschäft.";
     $("danke-nr").textContent = nr;
     korb = {};
     zeichnen();
     $("korb-leer").hidden = true;
-    $("danke").hidden = false;
-    $("danke-titel").focus({ preventScroll: true });
-    $("danke").scrollIntoView();
+    zeigen("danke");
   }
   function vonVorn() {
     $("danke").hidden = true;
@@ -315,10 +329,12 @@
       kalender(false);
       $("zeit").focus();
     });
-    ["zeit", "vorname", "nachname", "strasse", "plz", "ort", "telefon", "email"].forEach(function (id) {
-      $(id).addEventListener("input", function () { fehler(id, ""); if (id === "email") fehler("telefon", ""); });
+    ["zeit", "vorname", "nachname", "email", "telefon"].forEach(function (id) {
+      $(id).addEventListener("input", function () { fehler(id, ""); });
     });
     $("bestellen").addEventListener("submit", bestellen);
+    $("bestaetigen").addEventListener("click", bestaetigt);
+    $("zurueck").addEventListener("click", zurueck);
     $("nochmal").addEventListener("click", vonVorn);
     zeichnen();
     var korbFenster = $("korb");
