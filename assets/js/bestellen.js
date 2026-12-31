@@ -259,12 +259,30 @@
     if (falsch) falsch.focus();
     return !falsch;
   }
+  /* Abholnummer: Datum des Abholtags (JJMMTT) und dahinter die laufende Zahl für diesen Tag.
+     Es wird nur weitergezählt, nie zurück, auch nicht nach einer Stornierung.
+     TEST: Der Zählerstand liegt nur in diesem Browser. Im echten Betrieb zählt allein der Server,
+     sonst könnten zwei Kunden gleichzeitig dieselbe Nummer bekommen. */
+  var zaehlerstand = {};
+  function neueNummer(tag) {
+    try { zaehlerstand = JSON.parse(localStorage.getItem("test-abholnummern")) || zaehlerstand; } catch (e) { /* Speicher gesperrt */ }
+    zaehlerstand[tag] = (zaehlerstand[tag] || 0) + 1;
+    try { localStorage.setItem("test-abholnummern", JSON.stringify(zaehlerstand)); } catch (e) { /* Speicher gesperrt */ }
+    return { datum: tag.slice(2).replace(/-/g, ""), zahl: String(zaehlerstand[tag]) };
+  }
+  function nummerZeigen(wo, nr) {
+    wo.textContent = "";
+    wo.appendChild(neu("span", nr.datum));
+    wo.appendChild(document.createTextNode(" "));
+    wo.appendChild(neu("b", nr.zahl));
+    return wo;
+  }
   /* So käme die Bestellung aus dem Drucker: Rolle 80 mm breit, Länge je nach Bestellung */
   function etikett(nr) {
     var e = $("etikett"), t = wert("tag").split("-"), kurz = new Intl.DateTimeFormat("de-DE", { timeZone: "UTC", weekday: "short" }).format(datum(wert("tag")));
     e.textContent = "";
     var oben = e.appendChild(neu("div", "", "e-oben"));
-    oben.appendChild(neu("b", nr, "e-nummer"));
+    nummerZeigen(oben.appendChild(neu("div", "", "e-nummer")), nr);
     var kopf = oben.appendChild(neu("div", "", "e-kopf"));
     kopf.appendChild(neu("b", kurz.replace(".", "") + " " + t[2] + "." + t[1] + "."));
     kopf.appendChild(neu("b", wert("zeit") + " Uhr"));
@@ -313,10 +331,10 @@
   }
   /* Erst nach der Bestätigung geht die Bestellung an den Laden und den Drucker */
   function bestaetigt() {
-    var nr = String(Math.floor(101 + Math.random() * 899));
+    var nr = neueNummer(wert("tag"));
     etikett(nr);
     $("danke-text").textContent = "Ihre Vorbestellung ist bestätigt. Abholung: " + abholung() + ". Nennen Sie im Laden einfach Ihre Abholnummer. Dort berechnen wir den Endpreis und Sie bezahlen.";
-    $("danke-nr").textContent = nr;
+    nummerZeigen($("danke-nr"), nr);
     korb = {};
     zeichnen();
     $("korb-leer").hidden = true;
