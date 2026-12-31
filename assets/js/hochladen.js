@@ -6,7 +6,7 @@
   var ZEITEN_ZIEL = "assets/js/einstellungen.js", ZEITEN_SEITEN = ["index.html", "kontakt.html"];
   var WOCHE = ["montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag"];
   var MAX_MB = 20, PAUSE = 5000, VERSUCHE = 60;
-  var datei = null, laeuft = false;
+  var datei = null, laeuft = false, ungespeichert = {};
 
   function $(id) { return document.getElementById(id); }
   function neu(art, text, klasse) {
@@ -20,6 +20,8 @@
     m.textContent = text;
     m.className = "meldung " + (art || "");
     m.hidden = !text;
+    var teil = m.closest(".bereich");
+    if (teil && (art === "gut" || /Es wurde nichts geändert\.$/.test(text) && art !== "fehler")) delete ungespeichert[teil.dataset.bereich];
   }
   function warte(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -203,6 +205,7 @@
   function zugang(bereich) {
     var repo = $("repo").value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/(\.git)?\/*$/, "");
     var schluessel = $("schluessel").value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !/^[\x21-\x7e]+$/.test(schluessel)) $("zugang").open = true;
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { $("repo").focus(); melde("Bitte geben Sie oben das Repository so ein: name/repository", "fehler", bereich); return null; }
     if (!/^[\x21-\x7e]+$/.test(schluessel)) { $("schluessel").focus(); melde("Bitte geben Sie oben den Zugangsschlüssel ein.", "fehler", bereich); return null; }
     return { repo: repo, schluessel: schluessel };
@@ -734,6 +737,66 @@
     }).catch(function (f) { melde(fehlertext(f), f && f.unveraendert ? "" : "fehler", b); }).then(function () { sperren(false); });
   }
 
+  /* ---------- Übersicht mit Kacheln ---------- */
+  function mehrzahl(n, eins, viele) { return n + " " + (n === 1 ? eins : viele); }
+  function kurzDatum(t) { return t.slice(8) + "." + t.slice(5, 7) + "."; }
+  /* Kurzer Stand auf jeder Kachel, aus dem, was gerade eingetragen ist */
+  function kachelStand(b) {
+    if (b === "hinweis") {
+      var h = hinweisLesen();
+      if (!h.aktiv || !h.text || h.bis && h.bis < heuteIso()) return "Wird nicht angezeigt";
+      return h.bis ? "Sichtbar bis " + kurzDatum(h.bis) : "Sichtbar";
+    }
+    if (b === "oeffnungszeiten") return mehrzahl(WOCHE.filter(function (t) { return $("offen-" + t).checked; }).length, "Tag geöffnet", "Tage geöffnet");
+    if (b === "artikel") {
+      var alle = [];
+      kinder($("waren-liste")).forEach(function (g) { alle = alle.concat(kinder(g.liste)); });
+      var aus = alle.filter(function (d) { return !d.aktiv.checked; }).length;
+      return alle.length + " Artikel" + (aus ? ", " + aus + " ausgeblendet" : "");
+    }
+    if (b === "jobs") {
+      var da = jobs.filter(function (j) { return !j.weg; }), sichtbar = da.filter(function (j) { return j.aktiv.checked; }).length;
+      return sichtbar ? mehrzahl(sichtbar, "Stelle sichtbar", "Stellen sichtbar") : "Keine Stelle sichtbar";
+    }
+    return b === "wochenblatt" ? "Neue PDF hochladen" : "Bild und Text zum Posten";
+  }
+  function bereichZeigen(start) {
+    var ziel = location.hash.slice(1), teile = [].slice.call(document.querySelectorAll(".bereich")), vorher = document.documentElement.dataset.bereich || "";
+    var offen = teile.filter(function (t) { return t.dataset.bereich === ziel && !t.dataset.fehlt; })[0], voll = $("repo").value.trim() && $("schluessel").value.trim();
+    teile.forEach(function (t) { t.hidden = t !== offen; });
+    document.documentElement.classList.toggle("ein-bereich", !!offen);
+    document.documentElement.dataset.bereich = offen ? ziel : "";
+    $("kacheln").hidden = $("anleitung").hidden = !!offen;
+    $("zurueck").hidden = !offen;
+    $("zugang").open = !offen;
+    $("zugang-stand").textContent = !offen ? "" : voll ? $("repo").value.trim() : "noch nicht eingetragen, wird zum Speichern gebraucht";
+    [].forEach.call(document.querySelectorAll(".kachel span"), function (s) {
+      var b = s.dataset.stand;
+      s.textContent = ungespeichert[b] ? "Noch nicht gespeichert" : kachelStand(b);
+      s.className = ungespeichert[b] ? "offen" : "";
+    });
+    if (start && !offen) return;
+    if (offen) { window.scrollTo(0, 0); offen.querySelector("h2").focus({ preventScroll: true }); }
+    else { var k = document.querySelector('.kachel[href="#' + vorher + '"]'); window.scrollTo(0, 0); if (k) k.focus(); }
+  }
+  function kachelnAufbauen() {
+    var fehlt = !window.WAREN;
+    if (fehlt) { $("waren-schritt").dataset.fehlt = "1"; document.querySelector('.kachel[href="#artikel"]').remove(); }
+    document.documentElement.classList.add("gekachelt");
+    [].forEach.call(document.querySelectorAll(".bereich"), function (t) {
+      var b = t.dataset.bereich;
+      if (b === "instagram") return;
+      t.addEventListener("input", function () { ungespeichert[b] = true; });
+      /* Hinzufügen, Löschen und Verschieben sind auch Änderungen */
+      t.addEventListener("click", function (e) {
+        var k = e.target.closest("button.zweit");
+        if (k && k.textContent !== "PDF herunterladen") ungespeichert[b] = true;
+      });
+    });
+    window.addEventListener("hashchange", function () { bereichZeigen(false); });
+    bereichZeigen(true);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     zeitenAufbauen();
     jobsAufbauen();
@@ -761,7 +824,8 @@
     $("formular").addEventListener("keydown", function (e) {
       if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault();
     });
-    window.addEventListener("beforeunload", function (e) { if (laeuft) e.preventDefault(); });
+    window.addEventListener("beforeunload", function (e) { if (laeuft || Object.keys(ungespeichert).length) e.preventDefault(); });
+    kachelnAufbauen();
     if ($("pdf").files[0]) gewaehlt($("pdf").files[0]);
     else window.INSTAGRAM(window.WOCHENBLATT);
   });

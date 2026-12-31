@@ -24,6 +24,7 @@
       if (!echt()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (repo.closest("details")) repo.closest("details").open = true;
       repo.focus();
     }, true);
   });
