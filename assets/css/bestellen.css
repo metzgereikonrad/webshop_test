@@ -96,6 +96,8 @@ html:has(.korb[open]){overflow:hidden}
 .danach p{margin-top:.5rem}
 .danach .knopf{width:100%;margin-top:.8rem;text-align:center}
 .danach h3{font-size:1.35rem}
+.danach .erfolg{display:flex;align-items:center;gap:.7rem;margin:.4rem 0 .8rem;font-size:clamp(1.4rem,6.4vw,2.3rem);font-weight:800;color:#2f6b3a}
+.erfolg svg{flex:none;width:1.35em;height:1.35em}
 .mail{margin-top:.6rem;padding:1rem 1.2rem 1.2rem;background:#fff;border:1px solid var(--linie);border-radius:4px}
 .mail-kopf{padding-bottom:.6rem;border-bottom:1px solid var(--linie)}
 .danach .mail-kopf{margin-top:0;overflow-wrap:anywhere}

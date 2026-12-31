@@ -392,7 +392,7 @@
     if (!frei(wert("tag"))) { zurueck(); pruefen(); return; }   // Tag ist inzwischen voll oder vorbei
     var nr = neueNummer(wert("tag"));
     etikett(nr);
-    $("danke-text").textContent = "Ihre Vorbestellung ist bestätigt. Abholung: " + abholung() + ". Nennen Sie im Laden einfach Ihre Abholnummer. Dort berechnen wir den Endpreis und Sie bezahlen.";
+    $("danke-text").textContent = "Abholung: " + abholung() + ". Nennen Sie im Laden einfach Ihre Abholnummer. Dort berechnen wir den Endpreis und Sie bezahlen.";
     nummerZeigen($("danke-nr"), nr);
     korb = {};
     zeichnen();
