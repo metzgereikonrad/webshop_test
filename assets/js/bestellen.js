@@ -193,7 +193,8 @@
     ul.textContent = "";
     liste.forEach(function (a) {
       var li = ul.appendChild(neu("li")), z = neu("div", "", "zaehler"), zahl = neu("output", menge(a, korb[a.id]));
-      li.appendChild(neu("span", a.name + (a.inhalt ? " (" + a.info.replace(" ", "\u00a0") + ")" : ""), "k-name"));
+      var name = li.appendChild(neu("span", a.name, "k-name"));
+      if (a.info) name.appendChild(neu("small", a.info));
       /* Nach dem Ändern wird die Liste neu gebaut, der Fokus bleibt auf demselben Knopf */
       [["−", "weniger", weniger, "minus"], ["+", "mehr", mehr, "plus"]].forEach(function (x) {
         var k = runder(x[0], a.name + ": " + x[1], function () {
