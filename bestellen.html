@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <!-- Technische Sperre: Der Browser lädt nur Dateien vom eigenen Server.
+       Einzige Ausnahme ist der 360°-Rundgang, und der erst nach einem Klick. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vorbestellen und abholen | Metzgerei Konrad</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Ware der Metzgerei Konrad vorbestellen und in Güntersleben abholen.">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="stylesheet" href="assets/css/stil.css?v=26">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=5">
+  <script src="assets/js/einstellungen.js"></script>
+  <script src="assets/js/hinweis.js"></script>
+  <script src="assets/js/wochenblatt.js"></script>
+  <script src="assets/js/seite.js?v=17"></script>
+  <script src="assets/js/cookies.js?v=22"></script>
+  <script src="assets/js/waren.js?v=4"></script>
+  <script src="assets/js/bestellen.js?v=5"></script>
+  <link rel="stylesheet" href="assets/css/test.css">
+  <script src="assets/js/test.js"></script>
+</head>
+<body class="unter">
+  <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="kopf">
+    <div class="innen">
+      <a class="marke" href="index.html">
+        <img src="assets/images/logo-schriftzug.webp?v=2" alt="Metzgerei Konrad, Inh. Oliver Junghardt" width="840" height="193">
+      </a>
+      <button class="menue-knopf" type="button" aria-controls="menue" aria-expanded="false"><span>Menü</span></button>
+      <nav class="menue" id="menue" aria-label="Hauptmenü">
+        <a href="index.html">Start</a>
+        <a href="sonderangebote.html">Angebote</a>
+        <a href="bestellen.html" aria-current="page">Bestellen</a>
+        <a href="catering.html">Catering</a>
+        <a href="karriere.html">Jobs</a>
+        <a href="kontakt.html">Kontakt</a>
+      </nav>
+      <a class="insta" href="https://www.instagram.com/metzgereikonrad.official/" target="_blank" rel="noopener noreferrer" aria-label="Instagram, öffnet in neuem Fenster">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9A5.5 5.5 0 0 1 16.5 22h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm9 2h-9A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+      </a>
+    </div>
+    <div class="saum"></div>
+  </header>
+
+  <aside class="urlaub" data-urlaub hidden aria-label="Hinweis"><div class="innen"><p></p></div></aside>
+  <aside class="zustand" data-status hidden aria-label="Öffnungsstatus"><div class="innen"><p></p></div></aside>
+
+  <main id="inhalt">
+<section class="buehne">
+      <div class="schuerze">
+        <h1>Vorbestellen und abholen</h1>
+        <p>Stellen Sie sich Ihren Einkauf zusammen. Wir richten alles her, Sie holen es bei uns im Geschäft ab und bezahlen dort.</p>
+      </div>
+      <figure class="karo"></figure>
+    </section>
+    <div class="test-hinweis" id="test" hidden><div class="innen">Testseite: Artikel und Preise sind nur Beispiele. Es wird nichts bestellt.</div></div>
+
+    <section class="teil">
+      <div class="innen laden">
+        <div id="ware"><noscript><p>Für den Warenkorb wird JavaScript benötigt. Bestellen Sie gern telefonisch unter 09365 / 2069251.</p></noscript></div>
+
+        <aside class="korb" id="korb" aria-labelledby="korb-titel">
+          <h2 id="korb-titel" tabindex="-1">Ihr Warenkorb</h2>
+          <p id="korb-leer">Noch leer. Wählen Sie Ihre Ware aus der Liste.</p>
+          <div id="korb-voll" hidden>
+            <ul id="korb-liste"></ul>
+            <p class="gesamt"><span>Ungefähre Summe</span> <span id="summe" aria-live="polite"></span></p>
+            <p class="klein">Inklusive Mehrwertsteuer</p>
+            <p class="hinweis">Eine Differenz von 5 Gramm +/- kann vorkommen. Der Endpreis wird bei der Abholung berechnet.</p>
+            <form id="bestellen" novalidate>
+              <h3>Abholung</h3>
+              <span class="feldname" id="tag-name">Tag</span>
+              <input type="hidden" id="tag">
+              <button class="tag-knopf" id="tag-knopf" type="button" aria-expanded="false" aria-controls="kalender" aria-describedby="tag-name tag-fehler">Tag im Kalender wählen</button><span class="fehler-text" id="tag-fehler" role="alert"></span>
+              <div class="kalender" id="kalender" role="group" aria-label="Kalender" hidden>
+                <div class="kal-kopf"><button id="kal-zurueck" type="button" aria-label="Voriger Monat">‹</button><b id="kal-monat" aria-live="polite"></b><button id="kal-vor" type="button" aria-label="Nächster Monat">›</button></div>
+                <table><thead><tr><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th><th>Fr</th><th>Sa</th><th>So</th></tr></thead><tbody id="kal-tage"></tbody></table>
+                <p class="klein">Durchgestrichene Tage sind nicht möglich, zum Beispiel weil wir geschlossen haben.</p>
+              </div>
+              <label for="zeit">Uhrzeit</label>
+              <select id="zeit" aria-describedby="zeit-fehler"></select><span class="fehler-text" id="zeit-fehler" role="alert"></span>
+              <h3>Ihre Angaben</h3>
+              <div class="paar"><div><label for="vorname">Vorname</label>
+                <input id="vorname" type="text" autocomplete="given-name" maxlength="60" aria-describedby="vorname-fehler"><span class="fehler-text" id="vorname-fehler" role="alert"></span></div>
+              <div><label for="nachname">Nachname</label>
+                <input id="nachname" type="text" autocomplete="family-name" maxlength="60" aria-describedby="nachname-fehler"><span class="fehler-text" id="nachname-fehler" role="alert"></span></div></div>
+              <div><label for="strasse">Straße und Hausnummer</label>
+                <input id="strasse" type="text" autocomplete="street-address" maxlength="100" aria-describedby="strasse-fehler"><span class="fehler-text" id="strasse-fehler" role="alert"></span></div>
+              <div class="paar schmal"><div><label for="plz">PLZ</label>
+                <input id="plz" type="text" autocomplete="postal-code" maxlength="5" inputmode="numeric" aria-describedby="plz-fehler"><span class="fehler-text" id="plz-fehler" role="alert"></span></div>
+              <div><label for="ort">Ort</label>
+                <input id="ort" type="text" autocomplete="address-level2" maxlength="80" aria-describedby="ort-fehler"><span class="fehler-text" id="ort-fehler" role="alert"></span></div></div>
+              <p class="klein abstand">Telefon oder E-Mail, gern auch beides:</p>
+              <div><label for="telefon">Telefon</label>
+                <input id="telefon" type="tel" autocomplete="tel" maxlength="30" aria-describedby="telefon-fehler"><span class="fehler-text" id="telefon-fehler" role="alert"></span></div>
+              <div><label for="email">E-Mail</label>
+                <input id="email" type="email" autocomplete="email" maxlength="120" aria-describedby="email-fehler"><span class="fehler-text" id="email-fehler" role="alert"></span></div>
+              <label for="bemerkung">Bemerkung (freiwillig)</label>
+              <textarea id="bemerkung" rows="2" maxlength="300" placeholder="Zum Beispiel: dünn geschnitten"></textarea>
+              <button class="knopf" type="submit">Vorbestellung absenden</button>
+              <p class="klein">Mindestens 24 Stunden vorher. Bezahlt wird bei der Abholung, bar oder mit EC-Karte. Fragen zu Zutaten und Allergenen beantworten wir gern unter <a href="tel:+4993652069251">09365 / 2069251</a>. <a href="datenschutz.html">Datenschutz</a></p>
+            </form>
+          </div>
+          <div class="danach" id="danke" hidden>
+            <h3 id="danke-titel" tabindex="-1">Danke für Ihre Vorbestellung</h3>
+            <p id="danke-text"></p>
+            <p class="nummer">Ihre Abholnummer <strong id="danke-nr"></strong></p>
+            <p class="klein">Test: So käme sie im Laden aus dem Etikettendrucker.</p>
+            <div class="etikett" id="etikett"></div>
+            <button class="knopf zweit" type="button" id="nochmal">Noch einmal testen</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <div class="leiste" id="leiste" hidden><span id="leiste-text"></span><a href="#korb">Zum Warenkorb</a></div>
+  </main>
+
+  <footer class="fuss">
+    <div class="innen">
+      <address>
+        Metzgerei Konrad, Inh. Oliver Junghardt<br>
+        Rimparer Str. 4, 97261 Güntersleben
+      </address>
+      <address>
+        <a href="tel:+4993652069251">09365 / 2069251</a><br>
+        <a href="mailto:info@metzgerei-konrad-gue.de">info@metzgerei-konrad-gue.de</a>
+      </address>
+      <div>
+        <ul>
+          <li><a href="impressum.html">Impressum</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li>
+          <li><a href="agb.html">AGB</a></li>
+        </ul>
+        <small>© 2026 Metzgerei Konrad</small>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
