@@ -12,14 +12,14 @@
   <meta name="description" content="Ware der Metzgerei Konrad vorbestellen und in Güntersleben abholen.">
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="stylesheet" href="assets/css/stil.css?v=30">
-  <link rel="stylesheet" href="assets/css/bestellen.css?v=7">
+  <link rel="stylesheet" href="assets/css/bestellen.css?v=9">
   <script src="assets/js/einstellungen.js"></script>
   <script src="assets/js/hinweis.js"></script>
   <script src="assets/js/wochenblatt.js"></script>
   <script src="assets/js/seite.js?v=17"></script>
   <script src="assets/js/cookies.js?v=22"></script>
   <script src="assets/js/waren.js?v=4"></script>
-  <script src="assets/js/bestellen.js?v=6"></script>
+  <script src="assets/js/bestellen.js?v=8"></script>
   <link rel="stylesheet" href="assets/css/test.css">
   <script src="assets/js/test.js"></script>
 </head>
@@ -75,7 +75,8 @@
       <div class="korb-innen">
       <p id="korb-leer">Noch leer. Wählen Sie Ihre Ware aus der Liste.</p>
       <div id="korb-voll" hidden>
-        <ul id="korb-liste"></ul>
+        <div class="korb-spalten"><span>Artikel</span><span>Menge</span><span>Preis</span></div>
+            <ul id="korb-liste"></ul>
         <p class="gesamt"><span>Ungefähre Summe</span> <span id="summe" aria-live="polite"></span></p>
         <p class="klein">Inklusive Mehrwertsteuer</p>
         <p class="hinweis">Eine Differenz von 5 Gramm +/- kann vorkommen. Der Endpreis wird bei der Abholung berechnet.</p>
